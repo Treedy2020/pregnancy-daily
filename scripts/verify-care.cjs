@@ -54,6 +54,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
         await page.locator('.mobile-nav [data-view=calendar]').click();
         assert.equal(await page.locator('#stage-care').getAttribute('data-stage'), stage);
         if (await page.locator('#stage-care-details').evaluate(node => node.open)) await page.locator('#stage-care-details summary').click();
+        await page.waitForFunction(() => !document.querySelector('#stage-care-details').open);
         assert.equal(await page.locator('#stage-care-details').evaluate(node => node.open), false);
         await page.locator('#stage-care-details summary').click();
         assert.equal(await page.locator('#care-topics').isVisible(), true);

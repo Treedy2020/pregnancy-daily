@@ -1,14 +1,18 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-beta6';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-beta7';
 
-import { inkIcon } from './visuals.js?v=20261128-beta6';
-import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-beta6';
-import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-beta6';
+import { inkIcon } from './visuals.js?v=20261128-beta7';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-beta7';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-beta7';
 
-import { initMealReminders } from './meals-ui.js?v=20261128-beta6';
+import { initMealReminders } from './meals-ui.js?v=20261128-beta7';
 
-import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-beta6';
+import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-beta7';
 
-import { growthForDate } from './growth.js?v=20261128-beta6';
+import { growthForDate } from './growth.js?v=20261128-beta7';
+
+import { initMotion, paperIn, expandDetails, feedback, captureGrowth, revealGrowth } from './motion.js?v=20261128-beta7';
+
+initMotion();
 
 const $ = selector => document.querySelector(selector);
 const storageKey = document.documentElement.dataset.environment === 'beta' ? 'together-pregnancy-beta-v1' : 'together-pregnancy-v1';
@@ -40,18 +44,29 @@ function setDate(date, scroll = false) {
   state.selected = date;
   state.viewMonth = date.slice(0, 7);
   render();
+  paperIn($('#today-list'));
+  paperIn($('.calendar-day.is-selected .calendar-number'));
   if (scroll && matchMedia('(max-width: 720px)').matches) setMobileView('today');
   else if (scroll) $('#day-heading').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
 function setMobileView(view) {
+  const previous = document.body.dataset.mobileView;
   document.body.dataset.mobileView = view;
   document.querySelectorAll('.mobile-nav [data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
   renderDay(allMilestones());
   window.scrollTo({ top:0, behavior:'auto' });
+  if (previous !== view) {
+    const panel = document.querySelector({today:'.today-hero', calendar:'.side-column', plans:'.next-section', records:'.records-panel'}[view]);
+    paperIn(panel, ['today','calendar','plans','records'].indexOf(view) > ['today','calendar','plans','records'].indexOf(previous) ? 1 : -1);
+  }
 }
 
+let growthKey = '';
 function renderHero() {
+  const nextKey = `${state.selected}/${state.dueDate}`;
+  const previousGrowth = growthKey && growthKey !== nextKey ? captureGrowth() : null;
+  growthKey = nextKey;
   const g = gestation(state.selected, state.dueDate);
   let week;
   if (g.days < 0) week = '孕期开始前';
@@ -77,6 +92,7 @@ function renderHero() {
   $('#growth-seed').setAttribute('transform', `translate(${growth.center - 171} 0)`);
   $('#growth-baby').toggleAttribute('hidden', growth.seed);
   $('#growth-baby-position').setAttribute('transform', `translate(${growth.center} 151) scale(${growth.scale}) translate(-169 -160)`);
+  revealGrowth(previousGrowth);
   const markers = calendarMarkers(state.selected, allMilestones());
   const attention = markers.find(marker => !state.done[marker.id]);
   const next = upcomingMarkers(state.selected, allMilestones()).find(marker => !state.done[marker.id]);
@@ -247,7 +263,7 @@ function renderCare() {
 
 $('#view-stage-care').addEventListener('click', () => {
   setMobileView('calendar');
-  $('#stage-care-details').open = true;
+  expandDetails($('#stage-care-details'));
   $('#stage-care').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
   $('#stage-care-details summary').focus({preventScroll:true});
 });
@@ -262,16 +278,16 @@ $('.mobile-nav').addEventListener('click', event => {
 $('#today-list').addEventListener('click', event => {
   const del = event.target.closest('[data-delete-id]');
   if (del) { state.custom = state.custom.filter(item => item.id !== del.dataset.deleteId); delete state.done[del.dataset.deleteId]; persist(); render(); return; }
-  const button = event.target.closest('[data-done-id]'); if (!button) return; state.done[button.dataset.doneId] = !state.done[button.dataset.doneId]; persist(); render();
+  const button = event.target.closest('[data-done-id]'); if (!button) return; state.done[button.dataset.doneId] = !state.done[button.dataset.doneId]; persist(); render(); feedback(document.querySelector(`[data-done-id="${button.dataset.doneId}"]`)); paperIn($('.today-focus'));
 });
 $('#upcoming-list').addEventListener('click', event => { const button = event.target.closest('[data-goto]'); if (button) setDate(button.dataset.goto, true); });
-$('#plans-prev').addEventListener('click', () => { state.planPage--; renderDay(allMilestones()); });
-$('#plans-next').addEventListener('click', () => { state.planPage++; renderDay(allMilestones()); });
+$('#plans-prev').addEventListener('click', () => { state.planPage--; renderDay(allMilestones()); paperIn($('#upcoming-list'), -1); });
+$('#plans-next').addEventListener('click', () => { state.planPage++; renderDay(allMilestones()); paperIn($('#upcoming-list')); });
 $('#back-today').addEventListener('click', () => setDate(todayInShanghai()));
-$('#prev-month').addEventListener('click', () => { state.viewMonth = shiftMonth(state.viewMonth, -1); renderCalendar(allMilestones()); });
-$('#next-month').addEventListener('click', () => { state.viewMonth = shiftMonth(state.viewMonth, 1); renderCalendar(allMilestones()); });
-$('#month-picker').addEventListener('change', event => { const month = event.target.value; if (/^\d{4}-\d{2}$/.test(month) && month >= minMonth && month <= maxMonth) { state.viewMonth = month; renderCalendar(allMilestones()); } });
-$('#settings-toggle').addEventListener('click', event => { const panel = $('#settings-panel'); panel.hidden = !panel.hidden; event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden) $('#due-input').focus(); });
+$('#prev-month').addEventListener('click', () => { state.viewMonth = shiftMonth(state.viewMonth, -1); renderCalendar(allMilestones()); paperIn($('#calendar-grid')); });
+$('#next-month').addEventListener('click', () => { state.viewMonth = shiftMonth(state.viewMonth, 1); renderCalendar(allMilestones()); paperIn($('#calendar-grid')); });
+$('#month-picker').addEventListener('change', event => { const month = event.target.value; if (/^\d{4}-\d{2}$/.test(month) && month >= minMonth && month <= maxMonth) { state.viewMonth = month; renderCalendar(allMilestones()); paperIn($('#calendar-grid')); } });
+$('#settings-toggle').addEventListener('click', event => { const panel = $('#settings-panel'); panel.hidden = !panel.hidden; event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden) { paperIn(panel); $('#due-input').focus(); } });
 $('#due-form').addEventListener('submit', event => { event.preventDefault(); const dueDate = $('#due-input').value; if (!parseDate(dueDate)) return; state.dueDate = dueDate; persist(); render(); $('#settings-panel').hidden = true; $('#settings-toggle').setAttribute('aria-expanded', 'false'); $('#settings-toggle').focus(); });
 $('#reset-due').addEventListener('click', () => { state.dueDate = DEFAULT_DUE; persist(); render(); });
 $('#custom-form').addEventListener('submit', event => {
@@ -281,7 +297,7 @@ $('#custom-form').addEventListener('submit', event => {
   const description = $('#custom-note').value.trim() || '自行添加的提醒。';
   const id = `custom-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
   state.custom.push({ id, title, description, start:state.selected, end:state.selected, isCustom:true, tag:'我的提醒', icon:'edit', windowLabel:'保存在当前浏览器' });
-  persist(); event.currentTarget.reset(); $('.add-reminder').open = false; render();
+  persist(); event.currentTarget.reset(); $('.add-reminder').open = false; render(); paperIn($('#today-list'));
 });
 $('#export-calendar').addEventListener('click', () => { const remaining = allMilestones().filter(item => !state.done[item.id]); const contents = makeCalendar(remaining).replace('X-WR-CALNAME:孕期参考提醒', 'X-WR-CALNAME:孕期参考提醒 Beta'); const blob = new Blob([contents], { type:'text/calendar;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = el('a'); link.href = url; link.download = '孕期参考提醒-Beta.ics'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
 
@@ -345,7 +361,7 @@ $('#exam-timeline-list').addEventListener('click', event => { const button = eve
 
 $('#insert-material').addEventListener('click', () => {
   $('#material-date').value = state.selected;
-  $('.add-material').open = true;
+  expandDetails($('.add-material'));
   if (matchMedia('(max-width: 720px)').matches) setMobileView('records');
   else $('#records-heading').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
   $('#material-summary').focus({preventScroll:true});
@@ -378,7 +394,7 @@ $('#material-form').addEventListener('submit', async event => {
       throw new Error('save failed');
     }
     form.reset(); $('#material-date').value = date;
-    setDate(date); status.textContent = '已保存到本机。摘要与图片不会上传。';
+    setDate(date); paperIn($('#records-list')); status.textContent = '已保存到本机。摘要与图片不会上传。';
   } catch { status.textContent = '未能保存，请检查本机存储或图片格式；也可以移除附件后保存摘要。'; }
   finally { button.disabled = false; }
 });

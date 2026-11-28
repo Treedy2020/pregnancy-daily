@@ -2,5 +2,5 @@ const paths = {"calendar": "M5 6h14v14H5zM8 3v6m8-6v6M5 11h14M8 14h2m4 0h2m-8 3h
 export function inkIcon(name = "report") {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "ink-icon"); svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(svg.namespaceURI, "path"); path.setAttribute("d", paths[name] || paths.report); svg.append(path); return svg;
+  const path = document.createElementNS(svg.namespaceURI, "path"); path.setAttribute("d", paths[name] || paths.report); path.setAttribute("pathLength", "1"); svg.append(path); return svg;
 }

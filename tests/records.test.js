@@ -66,6 +66,6 @@ test('both environments share anonymous records and care rules with local module
   for (const file of ['records.js','care.js']) {
     const prod = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
     const beta = await readFile(new URL(`../beta/${file}`, import.meta.url), 'utf8');
-    assert.equal(prod.replaceAll('20261128-prod6','20261128-beta6'), beta);
+    assert.equal(prod.replaceAll('20261128-prod7','20261128-beta7'), beta);
   }
 });

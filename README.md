@@ -28,11 +28,28 @@ SVG `pathLength` 配合 CSS 进行一次轻量描线，分组仅有 8 秒呼吸�
 
 两版统一 HTML `theme-color`、manifest `theme_color` / `background_color`、根元素及 body 背景为暖奶油色 `#fffaf3`，声明 `color-scheme: light`，保留 iOS `apple-mobile-web-app-status-bar-style: default`，配合 `viewport-fit=cover` 和安全区留白。HTML 内联首帧背景使外部 CSS / JS 尚未加载时也保持浅色；夜间系统偏好下页面仍为浅色。原深紫背景的 SVG 图标改成暖纸色，重新导出四种 PNG 图标。
 
-为 11 组常见 iPhone 逻辑屏幕尺寸与像素比例提供横竖屏共 22 张 `apple-touch-startup-image`，每版使用自己的手绘图标，Beta 保留图标 BETA 标识；所有启动图为不透明暖纸色 PNG，纳入各自离线缓存。`scripts/generate-launch.cjs` 用已有 Playwright / Chromium 将仓库 SVG 导出为图标和启动图，可重复执行，不增加应用依赖。两版 HTML、模块引用、worker 资源与缓存均升级为 `20261128-prod6` / `20261128-beta6`，保留记录、附件、提醒与环境隔离。
+为 11 组常见 iPhone 逻辑屏幕尺寸与像素比例提供横竖屏共 22 张 `apple-touch-startup-image`，每版使用自己的手绘图标，Beta 保留图标 BETA 标识；所有启动图为不透明暖纸色 PNG，纳入各自离线缓存。`scripts/generate-launch.cjs` 用已有 Playwright / Chromium 将仓库 SVG 导出为图标和启动图，可重复执行，不增加应用依赖。两版 HTML、模块引用、worker 资源与缓存均升级为 `20261128-prod7` / `20261128-beta7`，保留记录、附件、提醒与环境隔离。
 
 小狮子使用自制 inline SVG，鬃毛轻量描线；目标标题、今日手绘旁文案采用系统楷体 / 手写字体候选，纸片边框与圈注保持不规则线条。首页成长手绘采用克制的漂浮与呼吸；所有描线在 `prefers-reduced-motion: reduce` 下完整静止显示，无 emoji 或新增动画运行时。
 
 自动检查不能代替 iPhone 真机的主屏幕启动与锁屏恢复验证。iOS 可能保留安装时的图标 / 启动画面；若更新后仍显示旧画面，先联网打开，再移除桌面入口并重新添加，保留浏览器站点数据以保护本机记录。未覆盖屏幕尺寸由系统自行处理。
+
+## 手写动效与交互
+
+两版使用同一 `motion.js` 和 CSS 交互样式。主要按钮、顶部预产期设置、四个入口、日期与月份选择、计划分页、展开/收起、插入素材、保存记录、饭点设置及正式/Beta 链接均有轻量反馈。选中入口与日期有不规则手绘圈注；SVG 图标重新描线；按钮柔和按压、回弹；页面、表单与状态文字像纸片滑入。展开保留原生 `details` 与键盘操作，收起用 140 ms 淡出，快速再次点击可反向展开。
+
+妈妈/宝宝仍是首页中心。日期或预产期变化时，旧 SVG 作为无 ID、`aria-hidden` 的装饰副本与新状态交叠淡入 300 ms，随后移除；保留七阶段、孕期日数、呼吸与成长圈。交互主要为 140–300 ms，统一 cubic-bezier 与小幅回弹；只移动 transform / opacity / SVG stroke，不逐帧计算布局，无 Lottie、Rive 或新增依赖。再次操作会取消旧动画并接续当前视觉状态。
+
+`prefers-reduced-motion` 的 CSS 首帧兜底与运行时 `.reduced-motion` 同时生效：关闭动态描线、漂浮、按压和过渡，显示完整线条，并取消正在执行的原生动画；恢复系统偏好后可重新交互。正式与 Beta 的本机数据、缓存、安装图标和启动背景继续独立，动效模块纳入各自离线缓存（prod7 / beta7）。
+
+`tests/motion.test.js` 检查动效资源、减少动态效果、主要入口及离线资源；`scripts/verify-motion.cjs` 用隔离浏览器验证真实动画、快速切换/反向收起、键盘展开、素材保存、饭点设置与下载、孕期图形过渡、运行中减少动态效果、恢复偏好、页面宽度与离线记录，并收集浏览器异常、控制台错误和 HTTP 错误。可分别对本地与线上运行：
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-motion.cjs
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-motion.cjs https://treedy2020.github.io/pregnancy-daily/
+```
+
+浏览器脚本验证不代替 iPhone 真机的帧率与触感体验。
 
 ## 饭点提醒与 iPhone 日历
 

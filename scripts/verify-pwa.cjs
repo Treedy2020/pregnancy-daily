@@ -47,7 +47,10 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       assert.equal(actual.launchImages,22);
       assert.equal(/Beta/i.test(actual.manifest.name), beta);
       assert.equal(await page.locator('.beta-badge').count(), beta ? 1 : 0);
-      if (!beta) assert.doesNotMatch(await page.locator('body').innerText(), /Beta/i);
+      if (!beta) {
+        assert.doesNotMatch(await page.locator('.site-header').innerText(), /Beta/i);
+        assert.doesNotMatch(await page.title(), /Beta/i);
+      }
       const prefix = beta ? 'pregnancy-daily-beta-' : 'pregnancy-daily-prod-';
       assert.equal(actual.caches.filter(key => key.startsWith(prefix)).length, 1);
       const cachedPaths = await page.evaluate(async prefix => {

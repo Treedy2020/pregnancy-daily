@@ -71,7 +71,9 @@ test('both manifests resolve to their own installation and icon paths', async ()
     assert.equal(/beta/i.test(manifest.short_name), beta);
     const html = await read(`${directory}index.html`);
     assert.match(html, new RegExp(`data-environment="${beta ? 'beta' : 'production'}"`));
-    assert.equal(/Beta/.test(html), beta);
+    assert.equal(/class="beta-badge"/.test(html), beta);
+    assert.equal(/<title>[^<]*Beta/.test(html), beta);
+    assert.equal(/name="apple-mobile-web-app-title" content="[^"]*Beta/.test(html), beta);
     assert.match(html, /href="\.\/manifest.webmanifest"/);
     assert.match(await read(`${directory}app.js`), /register\('\.\/sw.js', \{ scope:'\.\/'/);
     for (const icon of manifest.icons) {

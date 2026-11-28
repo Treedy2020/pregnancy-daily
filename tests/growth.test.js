@@ -38,10 +38,10 @@ test('both homes provide the dynamic illustration and cache local growth depende
     assert.ok(html.indexOf('id="today-list"') < html.indexOf('class="day-materials"'));
     assert.match(html,/<details class="meal-card"/);
     assert.doesNotMatch(html,/把重要的事记下来，一起安心地期待/);
-    assert.match(await read('sw.js'),new RegExp(`growth.js\\?v=20261128-${env}6`));
-    assert.match(await read('growth.js'),new RegExp(`calendar.js\\?v=20261128-${env}6`));
+    assert.match(await read('sw.js'),new RegExp(`growth.js\\?v=20261128-${env}7`));
+    assert.match(await read('growth.js'),new RegExp(`calendar.js\\?v=20261128-${env}7`));
   }
   const prod = await readFile(new URL('../growth.js',import.meta.url),'utf8');
   const beta = await readFile(new URL('../beta/growth.js',import.meta.url),'utf8');
-  assert.equal(prod.replaceAll('20261128-prod6','20261128-beta6'),beta);
+  assert.equal(prod.replaceAll('20261128-prod7','20261128-beta7'),beta);
 });
