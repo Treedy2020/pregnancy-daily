@@ -1,4 +1,4 @@
-import { gestation } from './calendar.js?v=20261128-beta8';
+import { gestation } from './calendar.js?v=20261128-beta9';
 
 // Illustrative phases, never measurements or evidence of a clinical outcome.
 const phases = [

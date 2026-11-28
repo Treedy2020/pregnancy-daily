@@ -129,3 +129,9 @@ button:active .ink-icon path,summary:active .ink-icon path{animation:interaction
 .environment-links{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 0;font-size:12px;color:#897481}.environment-links a{padding:6px 12px;text-decoration:none;border:1px dashed #d8c2d3;border-radius:12px 15px 11px 14px}.environment-links a[aria-current=page]{border-style:solid;background:#f4eaf1}
 .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;stroke-dashoffset:0!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;stroke-dashoffset:0!important}button:active,summary:active,.environment-links a:active,.today-focus a:active{transform:none}}
+
+/* Keep checkup preparation available without repeating full instructions each day. */
+.prenatal-details summary,.prenatal-window>summary{color:var(--purple,#8866a2);cursor:pointer;font-size:12px;line-height:1.7}
+.prenatal-details p{white-space:pre-line}
+.prenatal-window{margin-top:12px;padding:12px;border:1px dashed #d7c9df;border-radius:14px}
+.prenatal-window .reminder-card{margin-top:12px}

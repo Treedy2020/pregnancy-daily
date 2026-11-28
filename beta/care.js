@@ -1,4 +1,4 @@
-import { addDays, gestation, parseDate, DEFAULT_DUE } from './calendar.js?v=20261128-beta8';
+import { addDays, gestation, parseDate, DEFAULT_DUE } from './calendar.js?v=20261128-beta9';
 
 const common = [
   { title:'乳房胀痛', advice:'试试柔软、合身的支撑内衣。避免挤压；温凉敷以自己舒服为准。持续疼痛或红肿时，可联系医生。' },

@@ -16,7 +16,7 @@ test('both PWAs include the same interruptible motion and reduced-motion fallbac
     assert.match(app, /initMotion\(\)/);
     assert.match(app, /captureGrowth\(\)/);
     assert.match(app, /revealGrowth\(previousGrowth\)/);
-    assert.match(await read(`${dir}sw.js`), new RegExp(`motion.js\\?v=20261128-${environment}8`));
+    assert.match(await read(`${dir}sw.js`), new RegExp(`motion.js\\?v=20261128-${environment}9`));
     assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
     assert.match(css, /\.reduced-motion[^}]*animation:none!important/);
     assert.match(motion, /preference.addEventListener\('change', sync\)/);

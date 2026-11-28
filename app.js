@@ -1,16 +1,16 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod8';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, activeMilestones, milestoneDetails, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod9';
 
-import { inkIcon } from './visuals.js?v=20261128-prod8';
-import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod8';
-import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod8';
+import { inkIcon } from './visuals.js?v=20261128-prod9';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod9';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod9';
 
-import { initMealReminders } from './meals-ui.js?v=20261128-prod8';
+import { initMealReminders } from './meals-ui.js?v=20261128-prod9';
 
-import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-prod8';
+import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-prod9';
 
-import { growthForDate } from './growth.js?v=20261128-prod8';
+import { growthForDate } from './growth.js?v=20261128-prod9';
 
-import { initMotion, paperIn, expandDetails, feedback, captureGrowth, revealGrowth } from './motion.js?v=20261128-prod8';
+import { initMotion, paperIn, expandDetails, feedback, captureGrowth, revealGrowth } from './motion.js?v=20261128-prod9';
 
 initMotion();
 
@@ -130,15 +130,18 @@ function reminderCard(item, marker) {
   const icon = el('span', 'reminder-icon'); icon.append(inkIcon(item.icon)); icon.setAttribute('aria-hidden', 'true'); card.append(icon);
   const body = el('div', 'reminder-body');
   const meta = el('div', 'reminder-meta');
-  const tag = marker.kind === 'end' ? '参考窗口末日' : marker.kind === 'reference' ? '复查参考日' : item.tag;
+  const tag = marker.kind === 'end' ? '参考窗口末日' : marker.kind === 'reference' ? (item.isPrenatal ? '产检参考日' : '复查参考日') : item.tag;
   meta.append(el('span', 'tag', tag));
   body.append(meta, el('h3', '', item.title));
-  const firstSentence = item.description.match(/^.*?[。！？]/u)?.[0] || item.description;
-  if (!item.isCustom && firstSentence.length < item.description.length) {
+  const description = milestoneDetails(item);
+  const firstSentence = item.summary || item.description.match(/^.*?[。！？]/u)?.[0] || item.description;
+  if (item.isPrenatal || (!item.isCustom && firstSentence.length < item.description.length)) {
     const brief = item.id === 'early-review' ? '未见明显胚芽不能单独判断结局。请联系产科，商量 12 月 5 日至 12 日复查。' : firstSentence;
-    const details = el('details', 'reminder-details'); details.append(el('summary', '', '查看完整说明'), el('p', '', item.description));
-    body.append(el('p', 'reminder-brief', brief), el('p', 'reminder-full', item.description), details);
-  } else body.append(el('p', '', item.description));
+    const details = el('details', item.isPrenatal ? 'prenatal-details' : 'reminder-details');
+    details.append(el('summary', '', item.isPrenatal ? '检查目的、空腹与参考注意事项' : '查看完整说明'), el('p', '', description));
+    if (item.isPrenatal) body.append(el('p', 'prenatal-brief', brief), details);
+    else body.append(el('p', 'reminder-brief', brief), el('p', 'reminder-full', description), details);
+  } else body.append(el('p', '', description));
   const foot = el('div', 'reminder-footer');
   foot.append(el('span', '', item.windowLabel));
   const done = Boolean(state.done[item.id]);
@@ -170,6 +173,14 @@ function renderDay(milestones) {
     else if (g.days > 280) { empty.append(el('strong', '', '已过预产期'), el('span', '', '预产期只是估算日期，请按照医生安排继续随访。')); }
     else { empty.append(el('strong', '', '这一天没有重要节点'), el('span', '', '重要的检查节点会显示在日历和计划中，具体复诊以医生安排为准。')); }
     list.append(empty);
+  }
+
+  const windowItems = activeMilestones(state.selected, milestones).filter(item => item.isPrenatal && !markers.some(marker => marker.id === item.id));
+  if (windowItems.length) {
+    const windows = el('details', 'prenatal-window');
+    windows.append(el('summary', '', `窗口内产检参考 · ${windowItems.length} 项（查看）`));
+    for (const item of windowItems) windows.append(reminderCard(item, {kind:'window'}));
+    list.append(windows);
   }
 
   const upcoming = $('#upcoming-list'); upcoming.replaceChildren();

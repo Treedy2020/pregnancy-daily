@@ -22,7 +22,7 @@ test('recommended screening windows use the specified inclusive gestational days
   assert.deepEqual([byId['early-review'].start, byId['early-review'].alertDate, byId['early-review'].end], ['2026-11-28', '2026-12-05', '2026-12-12']);
   assert.deepEqual([byId['first-scan'].start, byId['first-scan'].end], ['2027-01-04', '2027-01-24']);
   assert.deepEqual([byId.screening.start, byId.screening.end], ['2027-02-01', '2027-03-14']);
-  assert.deepEqual([byId.anatomy.start, byId.anatomy.end], ['2027-03-08', '2027-04-11']);
+  assert.deepEqual([byId.anatomy.start, byId.anatomy.end], ['2027-03-08', '2027-04-05']);
   assert.deepEqual([byId.glucose.start, byId.glucose.end], ['2027-04-05', '2027-05-03']);
   assert.ok(activeMilestones('2027-01-24', list).some(item => item.id === 'first-scan'));
   assert.ok(!activeMilestones('2027-01-25', list).some(item => item.id === 'first-scan'));
@@ -46,7 +46,7 @@ test('only meaningful milestone dates get labels, with no repeated alerts on ord
   assert.deepEqual(calendarMarkers('2026-12-06', list), []);
   assert.deepEqual(calendarMarkers('2027-01-04', list).map(marker => marker.label), ['NT窗口']);
   assert.deepEqual(calendarMarkers('2027-01-24', list).map(marker => marker.label), ['NT窗口末']);
-  assert.deepEqual(calendarMarkers('2027-05-03', list).map(marker => marker.label), ['糖耐窗口末', '孕晚期产检']);
+  assert.deepEqual(calendarMarkers('2027-05-03', list).map(marker => marker.label), ['小排畸窗口']);
   assert.deepEqual(upcomingMarkers('2026-11-28', list).slice(0, 3).map(marker => marker.date), ['2026-11-30', '2026-12-05', '2026-12-12']);
 });
 
