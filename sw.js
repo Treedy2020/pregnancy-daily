@@ -1,11 +1,13 @@
 const CACHE_PREFIX = 'pregnancy-daily-prod-';
-const CACHE_NAME = `${CACHE_PREFIX}20261128-pwa1`;
+const CACHE_NAME = `${CACHE_PREFIX}20261128-prod2`;
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=20261128-pwa1',
-  './app.js?v=20261128-pwa1',
-  './calendar.js?v=20261128-pwa1',
+  './styles.css?v=20261128-prod2',
+  './app.js?v=20261128-prod2',
+  './calendar.js?v=20261128-prod2',
+  './records.js?v=20261128-prod2',
+  './visuals.js?v=20261128-prod2',
   './manifest.webmanifest',
   './icons/app.svg',
   './icons/icon-192.png',

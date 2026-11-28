@@ -4,7 +4,15 @@
 
 页面默认将 2026 年 11 月 28 日的“早孕 40 天”视作孕 5 周 + 5 天，以 40 周推算暂估预产期为 2027 年 7 月 26 日。临床核定的孕周及预产期可能不同，页面可调整预产期。涉及早孕复查、肌瘤及卵巢包块的具体安排应由产科医生制定。
 
-调整、完成状态和新增事项保存在当前浏览器的 `localStorage`；清理浏览器数据可能丢失，不会自动跨设备同步。仓库及页面为公开内容，不放姓名、就诊号等身份信息。页面中的检查摘要和默认日期也可被公开访问。
+调整、完成状态、新增事项和素材摘要保存在当前浏览器的 `localStorage`；可选图片附件保存在本机 `IndexedDB`；清理浏览器数据可能丢失，不会自动跨设备同步。仓库及页面为公开内容，不放姓名、就诊号等身份信息。页面中的检查摘要和默认日期也可被公开访问。
+
+## 今日重要素材与手绘视觉
+
+在“记录 → 插入检查材料 / 今日素材”填写日期、时间、类型和摘要，可选一张 JPG / PNG / WebP 图片（最多 8 MB）。图片仅存本机，默认收起，主动点击才展示；不上传，不保存或展示所选文件名，不随 `.ics` 导出。建议选择前遮挡原图中的姓名、门诊号等个人信息。无图片也能保存摘要。素材会出现在“今日”、全部记录及日历选中日期的详情中；日历以“重要素材”标注日期，不新增医疗提醒。
+
+默认示例是 2026-11-28 14:11 的超声检查摘要：早孕40天；子宫浆膜下肌瘤；左卵巢内单房囊性包块（O-RADS 2类）；右侧卵巢未见明显异常（O-RADS 1类）。只呈现摘要及“按医生建议复查/咨询”的提示，未放入原始报告照片或身份信息。可以移除示例；移除后不会在刷新时恢复。旧版预产期、提醒和完成状态会保留。
+
+所有应用图标和装饰使用自制 SVG 或 CSS 线条，无 emoji 图标。页面中部的宝宝、日历和检查单用 SVG `pathLength`、`stroke-dasharray` / `stroke-dashoffset` 配合 CSS 描绘线条与圈注，轻微漂浮和呼吸只变换 SVG 分组。`prefers-reduced-motion: reduce` 下线条完整显示且停止动画。无 Lottie / Rive 或新增运行时依赖。
 
 ## 本地运行和检查
 
@@ -30,6 +38,7 @@ Beta 入口：https://treedy2020.github.io/pregnancy-daily/beta/
 | worker scope | `/pregnancy-daily/` | `/pregnancy-daily/beta/` |
 | 缓存前缀 | `pregnancy-daily-prod-` | `pregnancy-daily-beta-` |
 | localStorage 键 | `together-pregnancy-v1` | `together-pregnancy-beta-v1` |
+| IndexedDB 图片库 | `pregnancy-daily-prod-materials-v1` | `pregnancy-daily-beta-materials-v1` |
 
 正式 worker 的 scope 覆盖子目录，因此 fetch 处理明确跳过 `/beta` 和 `/beta/` 下的请求；Beta worker 只处理自身 scope 内的请求。更新时只删除本环境的旧缓存。两版记录逻辑上分开保存，但仍属同源页面，不是安全隔离边界。
 
@@ -47,10 +56,12 @@ python3 -m http.server 4174 --bind 127.0.0.1 --directory /home/simonlong/Project
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs
 # 已发布后，可使用同一检查验证线上：
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs https://treedy2020.github.io/pregnancy-daily/
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs https://treedy2020.github.io/pregnancy-daily/
 ```
 
-该脚本在新的临时浏览器空间内验证两版页面、manifest、实际 worker 控制范围、缓存、四个入口、重要日期、自定义记录隔离、日历导出与离线刷新，不改变现有浏览器中的记录。
+该脚本在新的临时浏览器空间内验证两版页面、manifest、实际 worker 控制范围、缓存、四个入口、重要日期、自定义记录隔离、日历导出与离线刷新，不改变现有浏览器中的记录。素材脚本额外验证旧数据迁移、摘要文本安全、图片大小/格式及存储失败、附件隔离、离线读取与删除、减少动态效果和 320 / 360 / 720 / 1280 px 页面宽度。
 
 iPhone 使用 Safari 分享菜单中的“添加到主屏幕”，Android 使用 Chrome 的安装菜单。Beta 需从 Beta URL 单独安装。已有正式桌面入口可继续使用；若系统保留旧名称或旧图标，删除桌面入口后重新添加，不要清理浏览器站点数据，以免丢失本机记录。

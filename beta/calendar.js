@@ -55,17 +55,17 @@ export function buildMilestones(dueDate = DEFAULT_DUE) {
   const start = addDays(dueDate, -280);
   const at = n => addDays(start, n);
   return [
-    { id:'early-review', title:'联系产科，安排早孕复查', tag:'优先处理', icon:'✳', important:true, start:EXAM_DATE, end:'2026-12-12', alertDate:'2026-12-05', description:'11 月 28 日超声见孕囊和卵黄囊，未见明显胚芽。请尽快联系产科确定复查时间；经阴道超声通常至少间隔 7 天，可与医生讨论 12 月 5 日至 12 日复查。一次未见胚芽不能单独判断妊娠结局。', windowLabel:'尽快联系医生；复查时间以医生安排为准' },
-    { id:'booking', title:'咨询建档及首次产检', tag:'产检准备', icon:'✚', start:at(42), end:at(90), description:'联系拟分娩医院了解建档及首次产检流程，带上这次超声报告。记得询问肌瘤及卵巢囊性包块是否需要额外随访。', windowLabel:'参考：孕 6 周至 12 周 + 6 天' },
-    { id:'first-scan', title:'预约早孕超声筛查（含 NT）', tag:'产前筛查', icon:'◌', start:at(77), end:at(97), description:'孕 11 周至 13 周 + 6 天可进行早孕超声筛查；请提前向医院确认 NT、早孕筛查预约及具体要求。', windowLabel:'参考：孕 11 周至 13 周 + 6 天' },
-    { id:'screening', title:'与医生确认产前筛查方案', tag:'产前筛查', icon:'◇', start:at(105), end:at(146), description:'中孕期血清学筛查适宜孕 15 周至 20 周 + 6 天。是否选择血清学筛查、无创 DNA 或其他检查，请结合既往筛查和医生建议决定。', windowLabel:'参考：孕 15 周至 20 周 + 6 天' },
-    { id:'anatomy', title:'预约中孕期结构超声筛查', tag:'重要检查', icon:'◌', start:at(140), end:at(174), description:'国家卫健委建议在孕 20 周至 24 周 + 6 天接受中孕期超声筛查。医院预约可能较紧张，可提前询问。', windowLabel:'参考：孕 20 周至 24 周 + 6 天' },
-    { id:'glucose', title:'咨询妊娠期糖尿病筛查', tag:'重要检查', icon:'✚', start:at(168), end:at(196), description:'通常在孕 24 至 28 周进行 75 克口服葡萄糖耐量试验（OGTT）；是否需要空腹以及具体时间请按医院要求准备。', windowLabel:'参考：孕 24 周至 28 周' },
-    { id:'visit-28', title:'孕晚期复诊与随访计划', tag:'规律产检', icon:'♡', start:at(196), end:at(223), description:'按产科预约复诊，与医生确认接下来的检查频率、胎动观察方法，以及肌瘤和卵巢包块是否需要复查。', windowLabel:'参考：孕 28 周至 31 周 + 6 天' },
-    { id:'visit-32', title:'继续按预约产检', tag:'规律产检', icon:'♡', start:at(224), end:at(251), description:'根据医生安排继续产检，确认胎儿生长情况与后续就诊计划。已经感觉到胎动后，如胎动明显减少或规律改变，应立即联系产科。', windowLabel:'参考：孕 32 周至 35 周 + 6 天' },
-    { id:'birth-prep', title:'准备分娩及入院用品', tag:'待产准备', icon:'✧', start:at(245), end:at(258), description:'整理证件、产检资料和待产用品，确认医院联系方式、交通路线与陪同安排；具体分娩计划与产科医生沟通。', windowLabel:'参考：孕 35 周至 36 周 + 6 天' },
-    { id:'visit-36', title:'确认临近分娩的复诊安排', tag:'规律产检', icon:'♡', start:at(252), end:at(279), description:'根据产科预约继续随访，确认何时返院。出现疑似破水、明显出血、规律宫缩或胎动减少时，请及时联系产科。', windowLabel:'参考：孕 36 周至 39 周 + 6 天' },
-    { id:'due', title:dueDate === DEFAULT_DUE ? '暂估预产期' : '预产期', tag:'预产期', icon:'✳', important:true, start:dueDate, end:dueDate, description:'预产期是估算日期，并不代表宝宝一定在今天出生。请按产科安排持续随访，并留意医生告知的入院信号。', windowLabel:'具体安排以产科医生意见为准' }
+    { id:'early-review', title:'联系产科，安排早孕复查', tag:'优先处理', icon:'spark', important:true, start:EXAM_DATE, end:'2026-12-12', alertDate:'2026-12-05', description:'11 月 28 日超声见孕囊和卵黄囊，未见明显胚芽。请尽快联系产科确定复查时间；经阴道超声通常至少间隔 7 天，可与医生讨论 12 月 5 日至 12 日复查。一次未见胚芽不能单独判断妊娠结局。', windowLabel:'尽快联系医生；复查时间以医生安排为准' },
+    { id:'booking', title:'咨询建档及首次产检', tag:'产检准备', icon:'report', start:at(42), end:at(90), description:'联系拟分娩医院了解建档及首次产检流程，带上这次超声报告。记得询问肌瘤及卵巢囊性包块是否需要额外随访。', windowLabel:'参考：孕 6 周至 12 周 + 6 天' },
+    { id:'first-scan', title:'预约早孕超声筛查（含 NT）', tag:'产前筛查', icon:'scan', start:at(77), end:at(97), description:'孕 11 周至 13 周 + 6 天可进行早孕超声筛查；请提前向医院确认 NT、早孕筛查预约及具体要求。', windowLabel:'参考：孕 11 周至 13 周 + 6 天' },
+    { id:'screening', title:'与医生确认产前筛查方案', tag:'产前筛查', icon:'report', start:at(105), end:at(146), description:'中孕期血清学筛查适宜孕 15 周至 20 周 + 6 天。是否选择血清学筛查、无创 DNA 或其他检查，请结合既往筛查和医生建议决定。', windowLabel:'参考：孕 15 周至 20 周 + 6 天' },
+    { id:'anatomy', title:'预约中孕期结构超声筛查', tag:'重要检查', icon:'scan', start:at(140), end:at(174), description:'国家卫健委建议在孕 20 周至 24 周 + 6 天接受中孕期超声筛查。医院预约可能较紧张，可提前询问。', windowLabel:'参考：孕 20 周至 24 周 + 6 天' },
+    { id:'glucose', title:'咨询妊娠期糖尿病筛查', tag:'重要检查', icon:'report', start:at(168), end:at(196), description:'通常在孕 24 至 28 周进行 75 克口服葡萄糖耐量试验（OGTT）；是否需要空腹以及具体时间请按医院要求准备。', windowLabel:'参考：孕 24 周至 28 周' },
+    { id:'visit-28', title:'孕晚期复诊与随访计划', tag:'规律产检', icon:'heart', start:at(196), end:at(223), description:'按产科预约复诊，与医生确认接下来的检查频率、胎动观察方法，以及肌瘤和卵巢包块是否需要复查。', windowLabel:'参考：孕 28 周至 31 周 + 6 天' },
+    { id:'visit-32', title:'继续按预约产检', tag:'规律产检', icon:'heart', start:at(224), end:at(251), description:'根据医生安排继续产检，确认胎儿生长情况与后续就诊计划。已经感觉到胎动后，如胎动明显减少或规律改变，应立即联系产科。', windowLabel:'参考：孕 32 周至 35 周 + 6 天' },
+    { id:'birth-prep', title:'准备分娩及入院用品', tag:'待产准备', icon:'spark', start:at(245), end:at(258), description:'整理证件、产检资料和待产用品，确认医院联系方式、交通路线与陪同安排；具体分娩计划与产科医生沟通。', windowLabel:'参考：孕 35 周至 36 周 + 6 天' },
+    { id:'visit-36', title:'确认临近分娩的复诊安排', tag:'规律产检', icon:'heart', start:at(252), end:at(279), description:'根据产科预约继续随访，确认何时返院。出现疑似破水、明显出血、规律宫缩或胎动减少时，请及时联系产科。', windowLabel:'参考：孕 36 周至 39 周 + 6 天' },
+    { id:'due', title:dueDate === DEFAULT_DUE ? '暂估预产期' : '预产期', tag:'预产期', icon:'spark', important:true, start:dueDate, end:dueDate, description:'预产期是估算日期，并不代表宝宝一定在今天出生。请按产科安排持续随访，并留意医生告知的入院信号。', windowLabel:'具体安排以产科医生意见为准' }
   ];
 }
 
