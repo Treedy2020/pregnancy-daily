@@ -1,16 +1,16 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-beta7';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-beta8';
 
-import { inkIcon } from './visuals.js?v=20261128-beta7';
-import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-beta7';
-import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-beta7';
+import { inkIcon } from './visuals.js?v=20261128-beta8';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-beta8';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-beta8';
 
-import { initMealReminders } from './meals-ui.js?v=20261128-beta7';
+import { initMealReminders } from './meals-ui.js?v=20261128-beta8';
 
-import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-beta7';
+import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-beta8';
 
-import { growthForDate } from './growth.js?v=20261128-beta7';
+import { growthForDate } from './growth.js?v=20261128-beta8';
 
-import { initMotion, paperIn, expandDetails, feedback, captureGrowth, revealGrowth } from './motion.js?v=20261128-beta7';
+import { initMotion, paperIn, expandDetails, feedback, captureGrowth, revealGrowth } from './motion.js?v=20261128-beta8';
 
 initMotion();
 

@@ -25,6 +25,34 @@ export async function requestMealPermission(api = globalThis.Notification) {
   if (api.permission === 'granted' || api.permission === 'denied') return api.permission;
   try { return await api.requestPermission(); } catch { return 'unavailable'; }
 }
+export function notificationPermissionState(api = globalThis.Notification, secure = globalThis.isSecureContext !== false) {
+  if (!secure || !api || typeof api.requestPermission !== 'function') return 'unsupported';
+  return ['granted', 'denied'].includes(api.permission) ? api.permission : 'default';
+}
+export function notificationPermissionText(state) {
+  return {
+    default:'通知权限：未询问。点击“发送测试通知”可申请权限并测试显示。',
+    granted:'通知权限：已允许。可以发送测试通知；网页饭点提醒仍需要应用打开并可运行。',
+    denied:'通知权限：已拒绝。请在浏览器站点设置或系统设置中打开通知，再返回测试；也可以使用系统日历提醒。',
+    unsupported:'通知权限：当前环境不支持网页通知。请使用支持通知的浏览器和 HTTPS；iPhone 请升级至 iOS 16.4 或以上，通过 Safari 添加到主屏幕后，从主屏幕打开再测试。也可以使用系统日历提醒。'
+  }[state];
+}
+async function deliverNotification(title, options, { api = globalThis.Notification, registration, focus = () => {} } = {}) {
+  if (!api || api.permission !== 'granted') return false;
+  // iOS generally requires the service worker route; the constructor may throw.
+  if (registration?.active && typeof registration.showNotification === 'function') {
+    try { await registration.showNotification(title, options); return true; } catch { /* Try the desktop API below. */ }
+  }
+  try { const notification = new api(title, options); notification.onclick = () => { focus(); notification.close(); }; return true; }
+  catch { return false; }
+}
+export function showTestNotification({ environment, ...delivery } = {}) {
+  return deliverNotification(`孕期日历提醒测试${environment === 'beta' ? ' · Beta' : ''}`, {
+    body:'孕期日历提醒测试：如果你看到这条，饭点提醒可以显示。',
+    tag:`${mealStorageKey(environment)}-test`,
+    data:{ test:true }
+  }, delivery);
+}
 export async function showMealNotification(meal, { api = globalThis.Notification, registration, environment, focus = () => {} } = {}) {
   if (!api || api.permission !== 'granted') return false;
   const options = {
@@ -33,12 +61,7 @@ export async function showMealNotification(meal, { api = globalThis.Notification
     data:{ meal:meal.id }
   };
   const title = `${meal.label}时间到了${environment === 'beta' ? ' · Beta' : ''}`;
-  // iOS generally requires the service worker route; the constructor may throw.
-  if (registration?.active && typeof registration.showNotification === 'function') {
-    try { await registration.showNotification(title, options); return true; } catch { /* Try the desktop API below. */ }
-  }
-  try { const notification = new api(title, options); notification.onclick = () => { focus(); notification.close(); }; return true; }
-  catch { return false; }
+  return deliverNotification(title, options, {api, registration, focus});
 }
 
 // RFC 5545 folding counts UTF-8 octets, including the continuation space.

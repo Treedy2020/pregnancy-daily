@@ -19,7 +19,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       assert.equal((await page.goto(url,{waitUntil:'networkidle'})).status(),200);
       await page.evaluate(() => navigator.serviceWorker.ready);
       await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-      assert.match(await page.locator('script[type=module]').getAttribute('src'), new RegExp(`20261128-${beta?'beta':'prod'}7`));
+      assert.match(await page.locator('script[type=module]').getAttribute('src'), new RegExp(`20261128-${beta?'beta':'prod'}8`));
       assert.equal(await page.locator('.beta-badge').count(),beta ? 1 : 0);
       const currentLink = page.locator('.environment-links [aria-current=page]');
       assert.equal(await currentLink.innerText(),beta ? 'Beta' : '正式版');

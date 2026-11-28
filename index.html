@@ -37,7 +37,7 @@
     <link rel="apple-touch-startup-image" href="./icons/launch/1320x2868.png" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="./icons/launch/2868x1320.png" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
     <style>html{color-scheme:light;background:#fffaf3}body{margin:0;min-height:100vh;background:#fffaf3}</style>
-    <link rel="stylesheet" href="./styles.css?v=20261128-prod7">
+    <link rel="stylesheet" href="./styles.css?v=20261128-prod8">
   </head>
   <body data-mobile-view="today">
     <div class="app-shell">
@@ -96,10 +96,10 @@
               <p>每天按手机当地时间，记得慢慢吃饭。</p>
               <div class="meal-times"><label><input id="meal-breakfast" type="checkbox" checked> 早餐 <strong>09:00</strong></label><label><input id="meal-lunch" type="checkbox" checked> 午餐 <strong>12:00</strong></label><label><input id="meal-dinner" type="checkbox" checked> 晚餐 <strong>18:00</strong></label></div>
               <label class="meal-web-toggle"><input id="meal-enabled" type="checkbox"> 开启网页饭点提醒</label>
-              <button id="meal-permission" class="plain-button" type="button">允许网页通知</button>
-              <p id="meal-permission-status" aria-live="polite"></p>
+              <div class="meal-notification-actions"><button id="meal-permission" class="plain-button" type="button">允许网页通知</button><button id="test-notification" class="plain-button" type="button" aria-describedby="meal-permission-status">发送测试通知</button></div>
+              <p id="meal-permission-status" role="status" aria-live="polite">正在检查通知权限…</p>
               <p class="meal-limit">网页提醒需要打开应用并保持可运行；关闭、切到后台或系统休眠后，不能保证定时通知。想更稳定，请添加到系统日历。</p>
-              <details class="meal-help"><summary>iPhone 通知与日历使用说明</summary><p>iOS 16.4 及以上的主屏幕网页应用支持 Web Push，通常需要服务端推送和用户授权。本站是无后端的静态网页，未接入 Web Push，无法像原生 App 一样在关闭后每天定时本地通知。</p><p>下载后，若 Safari 没有出现日历导入入口，可在“文件”找到 .ics 文件，分享给自己的邮件，再在 iPhone 邮件中打开附件并添加到日历；也可在 Mac 日历导入并通过 iCloud 同步。请检查日历通知权限和事件提醒设置。导入完成后，由系统日历负责提醒，关闭 PWA 也更可靠。</p><p>日历从明天起重复所选天数，使用当地时间。网页开关不会取消已经导入的事件；建议导入单独的“饭点提醒”日历，停用时删除该日历。重新导入可能重复；同时启用网页和日历也可能收到两次提醒。</p></details>
+              <details class="meal-help"><summary>iPhone 通知与日历使用说明</summary><p>发送测试通知可立即验证当前环境的权限和显示效果，不会开启每日网页提醒。iPhone 请使用 iOS 16.4 或以上，通过 Safari 的分享菜单“添加到主屏幕”，再从主屏幕打开并点击测试。普通浏览器页面或部分系统版本可能不支持；即使权限已允许，显示仍取决于系统通知设置与专注模式。</p><p>iOS 16.4 及以上的主屏幕网页应用支持 Web Push，通常需要服务端推送和用户授权。本站是无后端的静态网页，未接入 Web Push，无法像原生 App 一样在关闭后每天定时本地通知。</p><p>下载后，若 Safari 没有出现日历导入入口，可在“文件”找到 .ics 文件，分享给自己的邮件，再在 iPhone 邮件中打开附件并添加到日历；也可在 Mac 日历导入并通过 iCloud 同步。请检查日历通知权限和事件提醒设置。导入完成后，由系统日历负责提醒，关闭 PWA 也更可靠。</p><p>日历从明天起重复所选天数，使用当地时间。网页开关不会取消已经导入的事件；建议导入单独的“饭点提醒”日历，停用时删除该日历。重新导入可能重复；同时启用网页和日历也可能收到两次提醒。</p></details>
               <div class="meal-export"><label for="meal-period">从明天起</label><select id="meal-period"><option value="90">90 天</option><option value="180" selected>180 天</option><option value="280">280 天</option></select><button id="export-meals" class="export-button" type="button">下载系统日历提醒</button></div>
               <p class="meal-note">下载包含勾选的三餐，网页提醒关闭时也可下载。设置仅保存在本机，两版分别保存；通知权限由浏览器 / 系统管理。</p>
               <p id="meal-status" role="status" aria-live="polite"></p>
@@ -136,6 +136,6 @@
       <button type="button" data-view="plans" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M8.5 6h11M8.5 12h11M8.5 18h11M4.2 6l.9.9 1.5-1.8M4.2 12l.9.9 1.5-1.8M4.2 18l.9.9 1.5-1.8"/></svg><span>计划</span></button>
       <button type="button" data-view="records" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 4.5h10l4 4V20H5zM15 4.5v4h4M8 12h8M8 15.5h8"/></svg><span>记录</span></button>
     </nav>
-    <script type="module" src="./app.js?v=20261128-prod7"></script>
+    <script type="module" src="./app.js?v=20261128-prod8"></script>
   </body>
 </html>

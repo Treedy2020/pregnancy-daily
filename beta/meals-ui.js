@@ -1,4 +1,4 @@
-import { MEALS, mealStorageKey, normalizeMealSettings, localDate, dueMeals, requestMealPermission, showMealNotification, makeMealCalendar } from './meals.js?v=20261128-beta7';
+import { MEALS, mealStorageKey, normalizeMealSettings, localDate, dueMeals, requestMealPermission, notificationPermissionState, notificationPermissionText, showMealNotification, showTestNotification, makeMealCalendar } from './meals.js?v=20261128-beta8';
 
 export function initMealReminders() {
   const environment = document.documentElement.dataset.environment;
@@ -19,16 +19,18 @@ export function initMealReminders() {
     $('#meal-period').value = String(settings.days);
     for (const meal of MEALS) $(`#meal-${meal.id}`).checked = settings.meals[meal.id];
     $('#export-meals').disabled = !MEALS.some(meal => settings.meals[meal.id]);
-    const permission = globalThis.Notification?.permission;
+    const permission = notificationPermissionState();
     $('#meal-permission').disabled = permission === 'granted';
     $('#meal-permission').textContent = permission === 'granted' ? '网页通知已授权' : '允许网页通知';
-    $('#meal-permission-status').textContent = !globalThis.Notification
-      ? '当前浏览器不支持网页通知。iPhone 可先添加到主屏幕；也可以直接使用系统日历提醒。'
-      : permission === 'denied'
-        ? '网页通知未获授权。可在系统设置中调整通知权限，或使用系统日历提醒。'
-        : permission === 'granted'
-          ? `通知已授权，网页提醒${settings.enabled ? '已开启' : '已关闭'}；仍需要应用打开并可运行。`
-          : '尚未授权网页通知。在支持的 iPhone 上，请从主屏幕打开应用后点击授权。';
+    $('#meal-permission-status').textContent = notificationPermissionText(permission);
+  };
+  const ownRegistration = async () => {
+    try {
+      const scope = new URL('./', location.href).href;
+      const registration = await navigator.serviceWorker?.getRegistration(scope);
+      // A first Beta visit may still be under the parent worker's scope.
+      return registration?.scope === scope ? registration : undefined;
+    } catch { return undefined; }
   };
   const askPermission = async () => {
     // Called directly from a user gesture, never from a timer or page load.
@@ -45,8 +47,7 @@ export function initMealReminders() {
       if (globalThis.Notification?.permission !== 'granted') return;
       const now = new Date();
       for (const meal of dueMeals(now, settings)) {
-        let registration;
-        try { registration = await navigator.serviceWorker?.getRegistration(new URL('./', location.href).href); } catch { /* Constructor fallback. */ }
+        const registration = await ownRegistration();
         const sent = await showMealNotification(meal, {registration, environment, focus:() => window.focus()});
         if (sent) { settings.sent[meal.id] = localDate(now); save(); }
         else $('#meal-status').textContent = '这次网页通知未能发出。想更稳定，请添加到系统日历。';
@@ -59,6 +60,33 @@ export function initMealReminders() {
     if (settings.enabled) await askPermission();
   });
   $('#meal-permission').addEventListener('click', askPermission);
+  $('#test-notification').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true; button.textContent = '正在发送…'; button.setAttribute('aria-busy', 'true');
+    $('#meal-status').textContent = '正在确认通知权限并发送测试…';
+    try {
+      // Request before any registration lookup to preserve the user gesture on iOS.
+      const result = notificationPermissionState() === 'unsupported' ? 'unsupported' : await requestMealPermission();
+      render();
+      if (result !== 'granted') {
+        $('#meal-status').textContent = result === 'default'
+          ? '这次没有允许通知。可以再次点击测试并选择允许，或使用系统日历提醒。'
+          : result === 'unavailable'
+            ? '无法申请通知权限。iPhone 请通过 Safari 添加到主屏幕后打开再试；检查系统通知设置，或使用系统日历提醒。'
+            : notificationPermissionText(result);
+        return;
+      }
+      const sent = await showTestNotification({registration:await ownRegistration(), environment, focus:() => window.focus()});
+      $('#meal-status').textContent = sent
+        ? '已提交测试通知，请查看通知横幅或通知中心。如果没有显示，请检查系统通知、专注模式和浏览器设置。测试成功也不代表关闭应用后能每天定时提醒，建议使用系统日历。'
+        : '权限已允许，但当前环境未能发出通知。iPhone 请升级至 iOS 16.4 或以上，通过 Safari 添加到主屏幕后打开再试；也请检查系统通知设置。当前浏览器可能不支持通知显示，可使用系统日历提醒。';
+    } catch {
+      $('#meal-status').textContent = '这次测试未能完成。请检查浏览器和系统通知设置，重新打开应用再试；也可以使用系统日历提醒。';
+    } finally {
+      button.disabled = false; button.textContent = '发送测试通知'; button.removeAttribute('aria-busy');
+    }
+  });
   for (const meal of MEALS) $(`#meal-${meal.id}`).addEventListener('change', event => {
     settings.meals[meal.id] = event.target.checked; save(); render(); tick();
   });

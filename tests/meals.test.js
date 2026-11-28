@@ -1,7 +1,49 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { MEALS, normalizeMealSettings, dueMeals, requestMealPermission, showMealNotification, makeMealCalendar, mealStorageKey } from '../meals.js';
+import { MEALS, normalizeMealSettings, dueMeals, requestMealPermission, notificationPermissionState, notificationPermissionText, showTestNotification, showMealNotification, makeMealCalendar, mealStorageKey } from '../meals.js';
+
+test('notification permission states provide understandable guidance', () => {
+  for (const [state, text] of [['default','未询问'],['granted','已允许'],['denied','已拒绝'],['unsupported','当前环境不支持']]) {
+    const api = state === 'unsupported' ? null : {permission:state, requestPermission() {}};
+    assert.equal(notificationPermissionState(api),state);
+    assert.ok(notificationPermissionText(state).includes(text));
+  }
+  assert.equal(notificationPermissionState({permission:'granted'}),'unsupported');
+  assert.equal(notificationPermissionState({permission:'granted',requestPermission() {}},false),'unsupported');
+  assert.match(notificationPermissionText('denied'),/系统设置/);
+  assert.match(notificationPermissionText('unsupported'),/主屏幕.*系统日历/);
+});
+
+test('test notification prefers worker, uses its own tag and falls back safely', async () => {
+  const calls = [];
+  class API { static permission = 'granted'; constructor() {assert.fail('worker was available');} }
+  for (const environment of ['production','beta']) {
+    assert.equal(await showTestNotification({api:API,environment,registration:{active:{},showNotification:async (...args) => calls.push(args)}}),true);
+  }
+  assert.notEqual(calls[0][1].tag,calls[1][1].tag);
+  assert.match(calls[1][0],/Beta/);
+  assert.equal(calls[0][1].body,'孕期日历提醒测试：如果你看到这条，饭点提醒可以显示。');
+  assert.doesNotMatch(JSON.stringify(calls),/\p{Extended_Pictographic}/u);
+  let instance, focused = false, closed = false;
+  class Desktop { static permission = 'granted'; constructor() {instance=this;} close() {closed=true;} }
+  assert.equal(await showTestNotification({api:Desktop,registration:{active:{},showNotification:async () => {throw Error('worker failed');}},focus:() => {focused=true;}}),true);
+  instance.onclick(); assert.equal(focused,true); assert.equal(closed,true);
+  class Unavailable { static permission = 'granted'; constructor() {throw Error('iOS constructor unsupported');} }
+  assert.equal(await showTestNotification({api:Unavailable}),false);
+  assert.equal(await showTestNotification({api:null}),false);
+  assert.equal(await showTestNotification({api:{permission:'denied'}}),false);
+});
+
+test('both meal settings expose a manual test and retain calendar alternative', async () => {
+  for (const dir of ['', 'beta/']) {
+    const html = await readFile(new URL(`../${dir}index.html`,import.meta.url),'utf8');
+    assert.match(html,/id="test-notification"[^>]*type="button"[^>]*>发送测试通知/);
+    assert.match(html,/id="meal-permission-status" role="status" aria-live="polite"/);
+    assert.match(html,/id="export-meals"/);
+    assert.match(html,/不能保证定时通知/);
+  }
+});
 
 test('three local meal times, opt-in, disabled meals and per-day deduplication', () => {
   assert.deepEqual(MEALS.map(meal => meal.time), ['09:00', '12:00', '18:00']);
