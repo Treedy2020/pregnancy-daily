@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFile(new URL(path, root), 'utf8');
+
+async function worker(environment) {
+  const beta = environment === 'beta';
+  const scope = `https://treedy2020.github.io/pregnancy-daily/${beta ? 'beta/' : ''}`;
+  const handlers = {};
+  const deleted = [];
+  const keys = ['pregnancy-daily-prod-old', 'pregnancy-daily-beta-old', 'unrelated-cache'];
+  vm.runInNewContext(await read(`${beta ? 'beta/' : ''}sw.js`), {
+    URL, Response, fetch: async () => new Response('online'),
+    self: { registration: { scope }, addEventListener: (type, fn) => { handlers[type] = fn; }, clients: { claim: async () => {} } },
+    caches: { keys: async () => keys, delete: async key => { deleted.push(key); }, open: async () => ({ match: async () => undefined }) }
+  });
+  return { handlers, deleted, scope };
+}
+
+test('both manifests resolve to their own installation and icon paths', async () => {
+  for (const beta of [false, true]) {
+    const directory = beta ? 'beta/' : '';
+    const scope = `/pregnancy-daily/${directory}`;
+    const manifest = JSON.parse(await read(`${directory}manifest.webmanifest`));
+    for (const property of ['id', 'scope', 'start_url']) assert.equal(manifest[property], scope);
+    assert.equal(/beta/i.test(manifest.name), beta);
+    assert.equal(/beta/i.test(manifest.short_name), beta);
+    const html = await read(`${directory}index.html`);
+    assert.match(html, new RegExp(`data-environment="${beta ? 'beta' : 'production'}"`));
+    assert.equal(/Beta/.test(html), beta);
+    assert.match(html, /href="\.\/manifest.webmanifest"/);
+    assert.match(await read(`${directory}app.js`), /register\('\.\/sw.js', \{ scope:'\.\/'/);
+    for (const icon of manifest.icons) {
+      const resolved = new URL(icon.src, `https://treedy2020.github.io${scope}manifest.webmanifest`);
+      assert.ok(resolved.pathname.startsWith(`${scope}icons/`));
+      const png = await readFile(new URL(`${directory}${icon.src}`, root));
+      assert.equal(png.subarray(1, 4).toString(), 'PNG');
+      const [width, height] = icon.sizes.split('x').map(Number);
+      assert.equal(png.readUInt32BE(16), width);
+      assert.equal(png.readUInt32BE(20), height);
+    }
+    assert.equal(/BETA/.test(await read(`${directory}icons/app.svg`)), beta);
+  }
+});
+
+test('worker activation deletes only obsolete caches from its own environment', async () => {
+  for (const environment of ['prod', 'beta']) {
+    const { handlers, deleted } = await worker(environment);
+    let completion;
+    handlers.activate({ waitUntil: promise => { completion = promise; } });
+    await completion;
+    assert.deepEqual(deleted, [`pregnancy-daily-${environment}-old`]);
+  }
+});
+
+test('workers ignore the other environment even before Beta controls its first page', async () => {
+  for (const environment of ['prod', 'beta']) {
+    const { handlers, scope } = await worker(environment);
+    const own = new URL('app.js', scope).href;
+    const ignored = environment === 'prod'
+      ? ['https://treedy2020.github.io/pregnancy-daily/beta', 'https://treedy2020.github.io/pregnancy-daily/beta/', 'https://treedy2020.github.io/pregnancy-daily/beta/app.js?v=test']
+      : ['https://treedy2020.github.io/pregnancy-daily/', 'https://treedy2020.github.io/pregnancy-daily/app.js'];
+    for (const url of [...ignored, 'https://other.example/app.js', 'https://treedy2020.github.io/another-app/']) {
+      handlers.fetch({ request: { url, method: 'GET' }, respondWith: () => assert.fail(`intercepted ${url}`) });
+    }
+    handlers.fetch({ request: { url: own, method: 'POST' }, respondWith: () => assert.fail('intercepted POST') });
+    let response;
+    handlers.fetch({ request: { url: own, method: 'GET' }, respondWith: promise => { response = promise; } });
+    assert.equal(await (await response).text(), 'online');
+  }
+});
+
+test('Beta retains the production calendar rules unchanged', async () => {
+  assert.equal(await read('calendar.js'), await read('beta/calendar.js'));
+});

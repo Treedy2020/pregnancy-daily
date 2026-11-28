@@ -1,7 +1,7 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-mobile';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-pwa1';
 
 const $ = selector => document.querySelector(selector);
-const storageKey = 'together-pregnancy-v1';
+const storageKey = document.documentElement.dataset.environment === 'beta' ? 'together-pregnancy-beta-v1' : 'together-pregnancy-v1';
 const minMonth = '2026-01';
 const maxMonth = '2099-12';
 let saved = {};
@@ -202,3 +202,11 @@ $('#custom-form').addEventListener('submit', event => {
 $('#export-calendar').addEventListener('click', () => { const remaining = allMilestones().filter(item => !state.done[item.id]); const blob = new Blob([makeCalendar(remaining)], { type:'text/calendar;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = el('a'); link.href = url; link.download = '孕期参考提醒.ics'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
 
 render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope:'./', updateViaCache:'none' }).catch(() => {
+      // The online calendar remains usable if offline support cannot be registered.
+    });
+  });
+}

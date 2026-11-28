@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-environment="beta">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#654885">
+    <meta name="application-name" content="一起等你 Beta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="一起等你 Beta">
+    <meta name="description" content="一起等你 Beta 测试版，数据与正式版分开保存。">
+    <title>一起等你 Beta · 孕期日历</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icons/app.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./styles.css?v=20261128-beta1">
+  </head>
+  <body data-mobile-view="today">
+    <div class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="一起等你 Beta，返回测试版首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="brand-heart" d="M20 22c-3-2-7-5-7-8 0-3 4-5 7-1 3-4 7-2 7 1 0 3-4 6-7 8Z"/><path d="M8 22c2 7 7 10 12 10s10-3 12-10M8 22c3 0 6 2 8 5m16-5c-3 0-6 2-8 5"/></svg></span><span>一起等你<small>OUR LITTLE JOURNEY</small></span><span class="beta-badge">Beta</span></a>
+        <button id="settings-toggle" class="text-button" type="button" aria-expanded="false" aria-controls="settings-panel"><span aria-hidden="true">⚙</span> 设置预产期</button>
+      </header>
+      <p id="storage-error" class="storage-error" role="alert" hidden>当前浏览器无法保存本机记录；关闭页面后，新增提醒和设置可能丢失。请检查浏览器的存储设置。</p>
+
+      <section class="settings-panel" id="settings-panel" hidden aria-label="预产期设置">
+        <div><strong>医生确认预产期后，可以在这里更新</strong><p>修改后，孕周和按孕周计算的参考窗口会一起更新。本次超声的复查日期不受影响。</p></div>
+        <form id="due-form" class="settings-form">
+          <label for="due-input">预产期</label>
+          <div class="settings-controls"><input id="due-input" type="date" min="2026-11-28" max="2099-12-31" required><button class="primary-button" type="submit">保存日期</button><button id="reset-due" class="plain-button" type="button">恢复暂估日期</button></div>
+        </form>
+        <p class="storage-note">调整和完成状态仅保存在当前浏览器，不会自动同步到其他设备。</p>
+      </section>
+
+      <main>
+        <section class="hero" aria-label="孕期进度">
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> OUR LITTLE JOURNEY</div><h1>每一天，都值得<br><span>被温柔照顾。</span></h1><p>把重要的事记下来，一起安心地期待。</p></div>
+          <div class="hero-stats"><div><span class="hero-label">选择日期的孕周</span><strong id="hero-week">—</strong><span id="hero-week-caption" class="hero-caption">以暂估预产期计算</span></div><div class="hero-separator"></div><div><span class="hero-label" id="due-label">暂估预产期</span><strong id="hero-due">—</strong><span id="hero-countdown" class="hero-caption">—</span></div><div class="progress-track" aria-label="孕期进度"><span id="progress-fill"></span></div></div>
+          <svg class="hero-doodle" viewBox="0 0 150 140" aria-hidden="true" focusable="false"><g class="doodle-sprout"><path d="M77 123c3-20 1-43-1-65"/><path class="doodle-leaf" d="M76 83c-4-23-25-25-33-23 3 14 14 24 33 23Z"/><path class="doodle-leaf alt" d="M78 73c5-23 22-30 34-27-3 16-14 26-34 27Z"/><path d="M60 122c11 3 24 3 34 0"/></g><path class="doodle-star" d="M28 31v15m-8-7h16M119 18v13m-7-6h14"/><path class="doodle-heart" d="M74 31c-4-4-11-7-10-13 1-5 8-5 11 0 3-5 10-4 10 1 0 5-7 9-11 12Z"/></svg>
+          <div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div><div class="hero-sparkle" aria-hidden="true">✳</div>
+        </section>
+
+        <div class="context-note"><span class="info-icon" aria-hidden="true">i</span><p class="context-full">默认预产期由 2026 年 11 月 28 日“早孕 40 天”暂估，可能随医生核定孕周调整；所有日期均为参考，请以产科医生的安排为准。</p><p class="context-short">预产期和日期仅供参考，以医生安排为准。</p></div>
+
+        <div class="main-grid">
+          <section class="day-column" aria-labelledby="day-heading">
+            <div class="day-panel">
+            <div class="section-heading"><div><div class="section-kicker">THE DAY</div><h2 id="day-heading">今天的重要提醒</h2><p id="day-subtitle" class="section-subtitle">—</p></div><button id="back-today" class="today-button" type="button">回到今天</button></div>
+            <div id="today-list" class="day-list" aria-live="polite"></div>
+            <details class="add-reminder"><summary>＋ 为这一天添加提醒</summary><form id="custom-form"><label for="custom-title">提醒事项</label><input id="custom-title" maxlength="60" placeholder="例如：复查超声" required><label for="custom-note">备注（选填）</label><textarea id="custom-note" maxlength="500" rows="3" placeholder="例如：医生交代的时间或准备事项"></textarea><div class="custom-actions"><span>仅保存在当前浏览器，不会自动同步。</span><button class="primary-button" type="submit">保存提醒</button></div></form></details>
+            <div class="day-doodle" aria-hidden="true"><svg viewBox="0 0 164 98" focusable="false"><path class="doodle-ground" d="M8 84c35 3 54 1 76 2 24 2 47-2 72-1"/><path class="doodle-shirt left" d="M18 76c2-17 9-26 21-26 10 0 17 9 18 26Z"/><path class="doodle-shirt right" d="M108 76c1-18 8-27 19-27 12 0 20 9 21 27Z"/><path class="doodle-ink" d="M51 29c0 10-5 17-13 17-7 0-12-7-12-16-1-9 4-15 12-15 8-1 13 5 13 14ZM140 28c1 10-4 17-12 18-8 0-13-7-13-16-1-9 4-15 12-15 8-1 13 4 13 13Z"/><path class="doodle-ink" d="M28 25c4-8 13-11 21-5M116 24c5-8 13-10 22-4M20 78c11 4 23 4 36 1m52 0c13 3 25 3 39-1M48 56c10 12 20 15 32 15m34-16c-9 12-20 16-33 16"/><path class="day-heart" d="M82 60c-5-4-17-10-17-20 0-8 10-11 17-2 6-9 17-6 17 2 0 10-12 16-17 20Z"/><path class="doodle-ink doodle-tiny" d="M70 19v10m-5-5h10m29-12v9m-4-4h9"/></svg><div><span>HERE WITH YOU</span><strong>慢慢来，一起走。</strong><small>把每个重要的日子，轻轻记住。</small></div></div>
+            </div>
+            <div class="next-section"><div class="section-heading small-heading"><div><div class="section-kicker">COMING UP</div><h2>接下来</h2></div><button id="export-calendar" class="export-button" type="button"><span aria-hidden="true">↓</span> 导入手机日历</button></div><p class="section-subtitle export-caption">下载参考提醒，可自行导入手机日历；不代表已预约。</p><div id="upcoming-list" class="upcoming-list"></div><div id="plans-pagination" class="plans-pagination" hidden><button id="plans-prev" type="button">上一页</button><span id="plans-page" aria-live="polite"></span><button id="plans-next" type="button">下一页</button></div></div>
+          </section>
+
+          <aside class="side-column">
+            <section class="calendar-card" aria-labelledby="calendar-title"><div class="calendar-top"><div><div class="section-kicker">YOUR CALENDAR</div><h2 id="calendar-title">选一天看看</h2></div><div class="calendar-nav"><button id="prev-month" class="icon-button" type="button" aria-label="上一个月">‹</button><button id="next-month" class="icon-button" type="button" aria-label="下一个月">›</button></div></div><div class="month-bar"><strong id="month-title">—</strong><label class="sr-only" for="month-picker">选择月份</label><input id="month-picker" type="month" min="2026-01" max="2099-12"></div><div class="weekday-row" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="calendar-grid" class="calendar-grid" aria-label="日期" role="group"></div><div class="calendar-legend"><span class="legend-ring"></span> 今天 <span class="calendar-legend-text">小字是参考节点或自定义提醒，点击查看</span></div></section>
+
+            <details class="report-card"><summary><span><span class="section-kicker">FIRST CHECKUP</span><strong>第一次检查记录</strong><small>2026 年 11 月 28 日 · 点击查看</small></span><span class="summary-plus" aria-hidden="true">+</span></summary><div class="report-content"><p>经阴道超声：宫内见孕囊和卵黄囊，未见明显胚芽。请携原报告与产科医生确认复查时间。</p><p>另提示子宫浆膜下肌瘤（约 38 × 34 × 39 mm）；左卵巢单房囊性包块（约 34 × 25 × 33 mm，报告为 O-RADS 2 类）。后续如何随访请听取产科医生意见。</p><p class="report-note">这是一份便于就诊沟通的摘要，不能替代原始报告。</p></div></details>
+
+            <details class="install-guide"><summary>添加到手机桌面</summary><div><p>这是 Beta 测试版，记录与正式版分开保存在各自空间。</p><p>iPhone：在 Safari 中打开，点“分享”，再选“添加到主屏幕”。</p><p>Android：在 Chrome 中打开浏览器菜单，选择“安装应用”或“添加到主屏幕”。</p><p>首次联网打开后可离线查看；需要系统提醒时，请在“计划”中导入手机日历。</p></div></details>
+
+            <section class="help-card"><span class="help-icon" aria-hidden="true">✳</span><div><h2>有这些情况，请及时就医</h2><p>大量阴道出血、剧烈腹痛、晕厥、持续剧烈头痛或视物模糊、疑似破水等，请立即联系产科或急诊；危急时拨打 120。</p><p>出现胎动后，如胎动明显减少、停止或规律改变，请立即联系产科，不要等到第二天。</p></div></section>
+          </aside>
+        </div>
+
+        <section class="sources"><h2>关于这些提醒</h2><p>日期是根据孕周整理的参考窗口，不构成诊断，也不是医院预约。每个人的情况不同，尤其是复查、肌瘤及卵巢包块的随访，应以医生的个体化建议为准。</p><div class="source-links"><a href="https://www.nice.org.uk/guidance/NG126/chapter/diagnosis-of-viable-intrauterine-pregnancy-and-of-tubal-ectopic-pregnancy" target="_blank" rel="noopener noreferrer">NICE · 早孕超声复查</a><a href="https://www.nhc.gov.cn/fys/c100078/202504/ec0bce75c0884b41a2262ef84531ad88/files/1746003755607_97247.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 产前超声筛查</a><a href="https://www.nhc.gov.cn/fys/c100078/202504/ec0bce75c0884b41a2262ef84531ad88/files/1746003755541_98176.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 血清学筛查</a><a href="https://www.nhc.gov.cn/fzs/c100048/202312/711a208ca94a476ebf773dca11ca03cb/files/1733125878675_37951.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 妊娠期糖尿病</a><a href="https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/" target="_blank" rel="noopener noreferrer">NHS · 孕期叶酸</a></div></section>
+      </main>
+      <footer>MADE WITH CARE <span>✳</span> 每一天，都一起走</footer>
+    </div>
+    <nav class="mobile-nav" aria-label="主要页面">
+      <button type="button" data-view="today" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.7 12 4l8.5 6.7V20h-6v-5.7h-5V20h-6z"/></svg><span>今日</span></button>
+      <button type="button" data-view="calendar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3.5v5M16 3.5v5M4 10.5h16M8 14h2M14 14h2M8 17h2"/></svg><span>日历</span></button>
+      <button type="button" data-view="plans" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h11M8.5 12h11M8.5 18h11M4.2 6l.9.9 1.5-1.8M4.2 12l.9.9 1.5-1.8M4.2 18l.9.9 1.5-1.8"/></svg><span>计划</span></button>
+      <button type="button" data-view="records" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10l4 4V20H5zM15 4.5v4h4M8 12h8M8 15.5h8"/></svg><span>记录</span></button>
+    </nav>
+    <script type="module" src="./app.js?v=20261128-beta1"></script>
+  </body>
+</html>

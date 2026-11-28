@@ -1,0 +1,16 @@
+{
+  "id": "/pregnancy-daily/",
+  "name": "一起等你 · 孕期日历",
+  "short_name": "一起等你",
+  "description": "按重要节点陪伴孕期的轻量日历。",
+  "start_url": "/pregnancy-daily/",
+  "scope": "/pregnancy-daily/",
+  "display": "standalone",
+  "background_color": "#f8f6fa",
+  "theme_color": "#654885",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

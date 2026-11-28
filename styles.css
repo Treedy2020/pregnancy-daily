@@ -39,3 +39,35 @@
   .site-header{height:52px}.brand-mark{width:30px;height:30px}.hero{padding:12px 15px}.hero-stats strong{margin:3px 0}.hero-separator{height:38px}.progress-track{margin-top:8px}.context-note{padding:8px 2px}.main-grid{margin-top:7px}.day-panel .section-kicker,.calendar-top .section-kicker{display:none}.section-heading{margin-bottom:10px}.section-heading h2{font-size:18px}.section-subtitle{font-size:12px}.reminder-card{padding:12px}.reminder-body h3{margin-bottom:4px}.reminder-body p{line-height:1.5}.reminder-footer{margin-top:7px}.add-reminder summary{padding:10px 15px}
   .calendar-card{padding:12px 10px}.calendar-top h2{font-size:18px}.month-bar{margin:10px 4px 8px}.weekday-row{margin-bottom:3px}.calendar-grid{row-gap:0}.calendar-cell{height:45px}.calendar-number{width:21px;height:21px;flex-basis:21px}.calendar-marker,.calendar-more{font-size:9px;line-height:1.2}.calendar-legend{margin-top:6px;padding-top:7px;font-size:11px}
 }
+
+/* A small hand-drawn visual language: soft paper, uneven corners, and ink strokes. */
+:root{background:#f8f6fa;color:#2c263b}
+.brand-mark{background:#f0e4f5;border:1px solid #e7d8ec;border-radius:14px 15px 12px 16px;transform:rotate(-3deg)}
+.brand-mark svg{width:29px;height:29px;fill:none;stroke:#644b7c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brand-mark .brand-heart{fill:#efacc0;stroke:#644b7c;stroke-width:1.8}
+.hero{background:#563e70;border-radius:25px 27px 24px 29px}
+.hero:before{background:radial-gradient(ellipse at 92% 8%,#9976aa 0%,transparent 45%),linear-gradient(118deg,transparent 34%,#79578899)}
+.hero-doodle{position:absolute;left:39%;bottom:-6px;width:130px;height:auto;fill:none;stroke:#f3e0ef;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.66;pointer-events:none}
+.hero-doodle .doodle-leaf{fill:#d7bce3;fill-opacity:.42}.hero-doodle .doodle-leaf.alt{fill:#f0b6c6;fill-opacity:.58}.hero-doodle .doodle-heart{fill:#f2b9c9;stroke-width:3}.hero-doodle .doodle-star{stroke:#efd0a8;stroke-width:3}
+.doodle-sprout{transform-origin:77px 123px;animation:gentle-sway 6s ease-in-out infinite}
+@keyframes gentle-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.hero-orbit{border-color:#ffffff13}.hero-sparkle{color:#ffffff23}
+.reminder-card,.calendar-card,.report-card,.empty-card{border-color:#e9deeb;box-shadow:0 5px 20px #59406c08}
+.reminder-card{border-radius:19px 17px 20px 16px}.reminder-card.important{background:#fff9f9;border-color:#eed9df}
+.reminder-icon{border-radius:13px 12px 15px 11px;transform:rotate(-3deg)}
+.calendar-card,.report-card{border-radius:19px 21px 18px 22px}.add-reminder{border-radius:13px 16px 13px 15px;border-color:#d7c7df}
+.calendar-day.is-selected .calendar-number{border-radius:46% 54% 48% 52% / 52% 47% 53% 48%}
+.date-tile{border-radius:10px 9px 11px 8px}.mobile-nav button svg{transition:transform .2s ease}
+.mobile-nav button[aria-pressed=true] svg{transform:rotate(-5deg)}
+.install-guide{margin-top:14px;border:1px solid #eadfea;border-radius:16px 18px 15px 19px;background:#fff;box-shadow:0 5px 20px #59406c08}
+.install-guide summary{list-style:none;cursor:pointer;padding:16px 20px;color:#695475;font-size:14px;font-weight:700}
+.install-guide summary::-webkit-details-marker{display:none}.install-guide summary::before{content:'✦';color:#bd809d;margin-right:9px}
+.install-guide div{padding:0 20px 16px}.install-guide p{color:#706679;font-size:13px;line-height:1.75}.install-guide p+p{margin-top:8px}
+.day-doodle{display:flex;align-items:center;gap:17px;padding:15px 5px 0;color:#6a5477}.day-doodle svg{width:134px;height:auto;flex:0 0 134px;overflow:visible}.doodle-ink,.doodle-ground{fill:none;stroke:#735b82;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.doodle-ground{stroke:#d7c5d7;stroke-width:2}.doodle-shirt{stroke:#735b82;stroke-width:2.5;stroke-linejoin:round}.doodle-shirt.left{fill:#e9d7ef}.doodle-shirt.right{fill:#f6d8de}.day-heart{fill:#edaaba;stroke:#735b82;stroke-width:2.5;stroke-linejoin:round;transform-origin:82px 59px;animation:heart-bob 5s ease-in-out infinite}.doodle-tiny{stroke:#bb8eaa;stroke-width:2}.day-doodle div{display:grid;gap:2px}.day-doodle span{font-size:9px;font-weight:700;letter-spacing:.14em;color:#aa91ae}.day-doodle strong{font-size:15px;letter-spacing:.06em}.day-doodle small{font-size:12px;color:#a295a4}.day-doodle svg{transform:rotate(-3deg)}
+@keyframes heart-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+@media(max-width:720px){
+  .hero{border-radius:19px 21px 18px 22px}.hero-doodle{left:45%;bottom:-19px;width:75px;opacity:.30}
+  body[data-mobile-view=calendar] .install-guide{display:none}
+}
+@media(max-width:720px) and (max-height:760px){.day-doodle{display:none}}
+@media(prefers-reduced-motion:reduce){.doodle-sprout,.day-heart{animation:none}.mobile-nav button svg{transition:none}}

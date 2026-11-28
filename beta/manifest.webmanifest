@@ -1,0 +1,16 @@
+{
+  "id": "/pregnancy-daily/beta/",
+  "name": "一起等你 Beta · 孕期日历测试版",
+  "short_name": "等你 Beta",
+  "description": "孕期日历测试版，与正式版的记录分开保存。",
+  "start_url": "/pregnancy-daily/beta/",
+  "scope": "/pregnancy-daily/beta/",
+  "display": "standalone",
+  "background_color": "#f8f6fa",
+  "theme_color": "#654885",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
