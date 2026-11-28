@@ -1,4 +1,4 @@
-import { parseDate } from './calendar.js?v=20261128-beta2';
+import { parseDate } from './calendar.js?v=20261128-beta3';
 
 export const EXAM_RECORD = Object.freeze({
   id:'exam-20261128-1411', date:'2026-11-28', time:'14:11', type:'超声检查',
@@ -6,12 +6,35 @@ export const EXAM_RECORD = Object.freeze({
   example:true, attachment:false
 });
 
+export const HCG_RECORDS = Object.freeze([
+  Object.freeze({ id:'exam-20261117-hcg', date:'2026-11-17', time:'', type:'早期 HCG 检查记录',
+    summary:'HCG / 血清人绒毛膜促性腺激素：174.00 mIU/mL；报告标记：上升。', example:true, attachment:false }),
+  Object.freeze({ id:'exam-20261120-hcg', date:'2026-11-20', time:'17:08', type:'早期 HCG 复查记录',
+    summary:'β-HCG / 绒毛膜促性腺激素：944.00 mIU/mL；报告标记：上升。', example:true, attachment:false })
+]);
+export const DEFAULT_RECORDS = Object.freeze([...HCG_RECORDS, EXAM_RECORD]);
+
 export function normalizeRecords(value) {
-  if (!Array.isArray(value)) return [{...EXAM_RECORD}];
+  if (!Array.isArray(value)) return DEFAULT_RECORDS.map(item => ({...item}));
   return value.filter(item => item && typeof item.id === 'string' && parseDate(item.date) && typeof item.type === 'string' && typeof item.summary === 'string').map(item => ({
     id:item.id, date:item.date, time:/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time) ? item.time : '',
     type:item.type.slice(0, 40), summary:item.summary.slice(0, 1500), example:item.example === true, attachment:item.attachment === true
   }));
+}
+
+// Add newly introduced summaries once, without restoring previously removed examples.
+export function migrateDefaultRecords(value, seededRecordIds) {
+  const records = normalizeRecords(value);
+  const seeded = new Set(Array.isArray(seededRecordIds) ? seededRecordIds.filter(id => typeof id === 'string') : []);
+  if (Array.isArray(value)) {
+    // The ultrasound was already offered in the previous release, even if removed.
+    seeded.add(EXAM_RECORD.id);
+    for (const record of HCG_RECORDS) {
+      if (!seeded.has(record.id) && !records.some(item => item.id === record.id)) records.push({...record});
+    }
+  }
+  DEFAULT_RECORDS.forEach(record => seeded.add(record.id));
+  return {records, seededRecordIds:[...seeded]};
 }
 
 // Separate databases as well as separate localStorage keys for the two PWAs.

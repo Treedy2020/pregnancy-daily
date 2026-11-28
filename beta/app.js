@@ -1,7 +1,8 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-beta2';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-beta3';
 
-import { inkIcon } from './visuals.js?v=20261128-beta2';
-import { normalizeRecords, attachmentStore } from './records.js?v=20261128-beta2';
+import { inkIcon } from './visuals.js?v=20261128-beta3';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-beta3';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-beta3';
 
 const $ = selector => document.querySelector(selector);
 const storageKey = document.documentElement.dataset.environment === 'beta' ? 'together-pregnancy-beta-v1' : 'together-pregnancy-v1';
@@ -11,13 +12,13 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch { saved = {}; }
 const savedDue = typeof saved.dueDate === 'string' && parseDate(saved.dueDate) && saved.dueDate >= '2026-11-28' && saved.dueDate <= '2099-12-31' ? saved.dueDate : DEFAULT_DUE;
 const custom = Array.isArray(saved.custom) ? saved.custom.filter(item => item && typeof item.id === 'string' && typeof item.title === 'string' && typeof item.description === 'string' && parseDate(item.start) && item.start === item.end) : [];
-const records = normalizeRecords(saved.records);
-const state = { records, selected: todayInShanghai(), viewMonth: todayInShanghai().slice(0, 7), dueDate: savedDue, done: saved.done && typeof saved.done === 'object' ? saved.done : {}, custom, planPage:0 };
+const migrated = migrateDefaultRecords(saved.records, saved.seededRecordIds);
+const state = { ...migrated, selected: todayInShanghai(), viewMonth: todayInShanghai().slice(0, 7), dueDate: savedDue, done: saved.done && typeof saved.done === 'object' ? saved.done : {}, custom, planPage:0 };
 
 const allMilestones = () => [...buildMilestones(state.dueDate), ...state.custom];
 
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ dueDate: state.dueDate, done: state.done, custom: state.custom, records: state.records })); $('#storage-error').hidden = true; return true; }
+  try { localStorage.setItem(storageKey, JSON.stringify({ dueDate: state.dueDate, done: state.done, custom: state.custom, records: state.records, seededRecordIds:state.seededRecordIds })); $('#storage-error').hidden = true; return true; }
   catch { $('#storage-error').hidden = false; return false; }
 }
 
@@ -169,9 +170,37 @@ function renderCalendar(milestones) {
 
 function render() {
   const milestones = allMilestones();
-  renderHero(); renderDay(milestones); renderCalendar(milestones); renderMaterials();
+  renderHero(); renderDay(milestones); renderCalendar(milestones); renderMaterials(); renderCare();
   $('#due-input').value = state.dueDate;
 }
+
+function renderCare() {
+  const stage = careForDate(state.selected, state.dueDate);
+  const panel = $('#stage-care');
+  const details = $('#stage-care-details');
+  panel.hidden = !stage;
+  $('#view-stage-care').hidden = !stage;
+  if (!stage) { details.open = false; panel.dataset.stage = ''; return; }
+  if (panel.dataset.stage !== stage.id) details.open = false;
+  panel.dataset.stage = stage.id;
+  $('#care-title').textContent = stage.title;
+  $('#care-range').textContent = `${formatWindow(stage.start, stage.end)} · ${stage.weeks}`;
+  $('#care-selected').textContent = `所选日期：${formatDate(state.selected, true)}。日期范围会随预产期调整。`;
+  $('#care-topics').replaceChildren(...stage.topics.map(topic => {
+    const item = el('article', 'care-topic');
+    const heading = el('h4'); heading.append(inkIcon('heart'), document.createTextNode(topic.title));
+    item.append(heading, el('p', '', topic.advice)); return item;
+  }));
+  $('#care-note').textContent = CARE_NOTE;
+  $('#care-alert').textContent = CARE_ALERT;
+}
+
+$('#view-stage-care').addEventListener('click', () => {
+  setMobileView('calendar');
+  $('#stage-care-details').open = true;
+  $('#stage-care').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  $('#stage-care-details summary').focus({preventScroll:true});
+});
 
 $('#calendar-grid').addEventListener('click', event => { const button = event.target.closest('[data-date]'); if (button) setDate(button.dataset.date, true); });
 $('.mobile-nav').addEventListener('click', event => {
@@ -251,9 +280,18 @@ function renderMaterials() {
   if (!selected.length) $('#day-material-list').append(el('p', 'material-empty', '这一天还没有素材。可以在“记录”中插入检查摘要或图片附件。'));
   const records = [...state.records].sort((a,b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
   $('#records-list').replaceChildren(...records.map(materialCard));
+  $('#exam-timeline-label').textContent = `查看检查与素材时间线 · ${records.length} 条`;
+  $('#exam-timeline-list').replaceChildren(...records.map(record => {
+    const row = el('button', 'timeline-entry'); row.type = 'button'; row.dataset.goto = record.date;
+    row.append(el('span', 'material-date', `${formatDate(record.date, true)}${record.time ? ` · ${record.time}` : ''}`), el('strong', '', record.type), el('span', 'timeline-summary', record.summary));
+    row.setAttribute('aria-label', `查看 ${record.date} ${record.type}详情`); return row;
+  }));
+  if (!records.length) $('#exam-timeline-list').append(el('p', 'material-empty', '还没有检查或素材记录。'));
   if (!records.length) $('#records-list').append(el('p', 'material-empty', '还没有本机素材，写下一个想留住的片刻吧。'));
   if (!$('#material-date').value) $('#material-date').value = state.selected;
 }
+
+$('#exam-timeline-list').addEventListener('click', event => { const button = event.target.closest('[data-goto]'); if (button) setDate(button.dataset.goto, true); });
 
 $('#insert-material').addEventListener('click', () => {
   $('#material-date').value = state.selected;
@@ -307,6 +345,7 @@ for (const list of [$('#day-material-list'), $('#records-list')]) list.addEventL
 });
 
 render();
+persist();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

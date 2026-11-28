@@ -42,7 +42,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       ]) {
         await page.locator('#material-file').setInputFiles(file); await submit.click();
         await page.waitForFunction(() => !document.querySelector('#material-form button').disabled);
-        assert.equal(await page.locator('#records-list .material-card').count(), 1);
+        assert.equal(await page.locator('#records-list .material-card').count(), 3);
         assert.match(await page.locator('#material-status').innerText(), /请选择|未能保存/);
       }
       await page.locator('#material-file').setInputFiles({name:'private-patient-name.png',mimeType:'image/png',buffer:image});
@@ -82,7 +82,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
     const storage = await pages[0].evaluate(() => [JSON.parse(localStorage.getItem('together-pregnancy-v1')),JSON.parse(localStorage.getItem('together-pregnancy-beta-v1'))]);
     for (let i=0;i<2;i++) {
       assert.equal(storage[i].dueDate,'2027-07-27'); assert.equal(storage[i].done.booking,true); assert.equal(storage[i].custom[0].title,'既有提醒');
-      assert.equal(storage[i].records.length,2); assert.equal(storage[i].records[1].id,ids[i]);
+      assert.equal(storage[i].records.length,4); assert.equal(storage[i].records[3].id,ids[i]);
       const stored = await pages[i].evaluate(async ({id,other,beta}) => {
         const {attachmentStore} = await import(document.querySelector('script[type=module]').src.replace(/app\.js/, 'records.js'));
         const store = attachmentStore(beta ? 'beta' : 'production');
@@ -99,7 +99,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       await card.locator('.material-attachment summary').click(); await card.locator('img').waitFor();
       await card.locator('[data-delete-record]').click();
       await page.waitForFunction(id => !document.querySelector(`[data-record-id="${id}"]`),ids[i]);
-      await page.locator('#records-list [data-delete-record="exam-20261128-1411"]').click();
+      for (const id of ['exam-20261128-1411','exam-20261117-hcg','exam-20261120-hcg']) await page.locator(`#records-list [data-delete-record="${id}"]`).click();
       await page.reload({waitUntil:'networkidle'});
       assert.equal(await page.locator('#records-list .material-card').count(),0);
       const removed = await page.evaluate(async ({id,beta}) => {
