@@ -16,7 +16,11 @@
 
 建议覆盖乳房胀痛、牙痛 / 口腔不适、恶心、疲劳、腹部轻微牵拉感、情绪 / 睡眠，以简短日常照顾内容呈现，提醒牙痛时咨询牙医 / 产科确认用药治疗，严重或持续腹痛、出血、发热等及时就医。建议不构成诊断，不新增每日重复提醒，也不导出到 `.ics`。两版分别缓存 `care.js`，继续保留原有 PWA 与本机附件隔离。
 
-所有应用图标和装饰使用自制 SVG 或 CSS 线条，无 emoji 图标。页面中部的宝宝、日历和检查单用 SVG `pathLength`、`stroke-dasharray` / `stroke-dashoffset` 配合 CSS 描绘线条与圈注，轻微漂浮和呼吸只变换 SVG 分组。`prefers-reduced-motion: reduce` 下线条完整显示且停止动画。无 Lottie / Rive 或新增运行时依赖。
+首页打开默认以“今天”为主：日期、孕周、孕期第几天、居中的成长手绘与一条关注提示。关注优先显示这一天未完成的提醒；完成后显示休息提示，无节点时显示阶段照顾提示。提醒内容排在素材前；饭点设置折叠，展开仍可使用原有网页提醒与日历导出。四个入口、素材及图片存储、预产期设置均保留。
+
+所有应用图标和装饰使用自制 SVG 或 CSS 线条，无 emoji 图标。首页核心是一个自制 inline SVG：抽象妈妈腹部、托腹的手、成长圈、小芽 / 宝宝线稿与手写圈注。`growth.js` 根据所选日期和预产期计算状态，腹部、圈层与线稿大小按孕期天数渐变，预产期后停止放大。7 个状态采用孕期开始前、0–3 周 + 6 天、4–13 周 + 6 天、14–27 周 + 6 天、28–36 周 + 6 天、37–39 周 + 6 天及预产期与之后；14 周前用抽象小芽，之后用宝宝线稿，纸色和短句也随阶段变化。孕 0 周 + 0 天显示“孕期第 1 天”，仅按孕周计数，不代表受孕或胚胎实际年龄；更改预产期同步重新计算。插画不代表实际腹围、发育情况或出生状态，不构成医疗判断。
+
+SVG `pathLength` 配合 CSS 进行一次轻量描线，分组仅有 8 秒呼吸（缩放 1.012）和 9 秒漂浮（2 px），没有逐帧 JavaScript 或新增依赖。`prefers-reduced-motion: reduce` 下完整静止显示；首次加载及运行中切换均生效。无 Lottie / Rive。
 
 ## 狮子座宝宝小心愿与暖色启动画面
 
@@ -24,9 +28,9 @@
 
 两版统一 HTML `theme-color`、manifest `theme_color` / `background_color`、根元素及 body 背景为暖奶油色 `#fffaf3`，声明 `color-scheme: light`，保留 iOS `apple-mobile-web-app-status-bar-style: default`，配合 `viewport-fit=cover` 和安全区留白。HTML 内联首帧背景使外部 CSS / JS 尚未加载时也保持浅色；夜间系统偏好下页面仍为浅色。原深紫背景的 SVG 图标改成暖纸色，重新导出四种 PNG 图标。
 
-为 11 组常见 iPhone 逻辑屏幕尺寸与像素比例提供横竖屏共 22 张 `apple-touch-startup-image`，每版使用自己的手绘图标，Beta 保留图标 BETA 标识；所有启动图为不透明暖纸色 PNG，纳入各自离线缓存。`scripts/generate-launch.cjs` 用已有 Playwright / Chromium 将仓库 SVG 导出为图标和启动图，可重复执行，不增加应用依赖。两版 HTML、模块引用、worker 资源与缓存均升级为 `20261128-prod5` / `20261128-beta5`，保留记录、附件、提醒与环境隔离。
+为 11 组常见 iPhone 逻辑屏幕尺寸与像素比例提供横竖屏共 22 张 `apple-touch-startup-image`，每版使用自己的手绘图标，Beta 保留图标 BETA 标识；所有启动图为不透明暖纸色 PNG，纳入各自离线缓存。`scripts/generate-launch.cjs` 用已有 Playwright / Chromium 将仓库 SVG 导出为图标和启动图，可重复执行，不增加应用依赖。两版 HTML、模块引用、worker 资源与缓存均升级为 `20261128-prod6` / `20261128-beta6`，保留记录、附件、提醒与环境隔离。
 
-小狮子使用自制 inline SVG，鬃毛轻量描线；目标标题、今日手绘旁文案采用系统楷体 / 手写字体候选，纸片边框与圈注保持不规则线条。原中间宝宝 / 日历 / 检查单的轻微漂浮与呼吸保留；所有描线在 `prefers-reduced-motion: reduce` 下完整静止显示，无 emoji 或新增动画运行时。
+小狮子使用自制 inline SVG，鬃毛轻量描线；目标标题、今日手绘旁文案采用系统楷体 / 手写字体候选，纸片边框与圈注保持不规则线条。首页成长手绘采用克制的漂浮与呼吸；所有描线在 `prefers-reduced-motion: reduce` 下完整静止显示，无 emoji 或新增动画运行时。
 
 自动检查不能代替 iPhone 真机的主屏幕启动与锁屏恢复验证。iOS 可能保留安装时的图标 / 启动画面；若更新后仍显示旧画面，先联网打开，再移除桌面入口并重新添加，保留浏览器站点数据以保护本机记录。未覆盖屏幕尺寸由系统自行处理。
 
@@ -83,6 +87,7 @@ python3 -m http.server 4174 --bind 127.0.0.1 --directory /home/simonlong/Project
 `npm test` 检查日期规则、两版安装路径、图标尺寸、worker 跨环境请求排除及旧缓存清理。另有可选的真实浏览器检查，使用环境中已有的 Playwright / Chromium，无需增加应用依赖：
 
 ```sh
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-home.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-launch.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs
@@ -91,6 +96,7 @@ PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node sc
 # 重新导出手绘图标与启动图（更新素材时执行）：
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/generate-launch.cjs
 # 已发布后，可使用同一检查验证线上：
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-home.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-launch.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs https://treedy2020.github.io/pregnancy-daily/
@@ -98,7 +104,7 @@ PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node sc
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-meals.cjs https://treedy2020.github.io/pregnancy-daily/
 ```
 
-该脚本在新的临时浏览器空间内验证两版页面、manifest、实际 worker 控制范围、缓存、四个入口、重要日期、自定义记录隔离、日历导出与离线刷新，不改变现有浏览器中的记录。阶段建议脚本验证 HCG 的四个查看入口、六类建议、阶段边界、旧版记录迁移与移除状态、离线查看及两版默认记录隔离。素材脚本额外验证旧数据迁移、摘要文本安全、图片大小/格式及存储失败、附件隔离、离线读取与删除、减少动态效果和 320 / 360 / 720 / 1280 px 页面宽度。
+`verify-home.cjs` 检查两版首页文字密度、320 px 首屏关注提示、7 个阶段边界、日期与预产期改变后的图形差异、完成提醒后的提示、运行中及重载后的 reduced motion、5 种宽度、离线成长状态及四个入口。其他脚本在新的临时浏览器空间内验证两版页面、manifest、实际 worker 控制范围、缓存、四个入口、重要日期、自定义记录隔离、日历导出与离线刷新，不改变现有浏览器中的记录。阶段建议脚本验证 HCG 的四个查看入口、六类建议、阶段边界、旧版记录迁移与移除状态、离线查看及两版默认记录隔离。素材脚本额外验证旧数据迁移、摘要文本安全、图片大小/格式及存储失败、附件隔离、离线读取与删除、减少动态效果和 320 / 360 / 720 / 1280 px 页面宽度。
 
 饭点脚本验证三餐真实前台计时逻辑（模拟时钟与通知 API）、当天去重、不支持通知时的回退、两版独立开关与周期、ICS 内容及离线下载、原检查记录保留和四种屏幕宽度。单元测试补充拒绝 / 取消 / 失败的权限处理、iOS 通知构造器失败回退、日历跨年日期、当地时间及有限重复、UTF-8 折行和通知点击环境隔离。这些自动检查不替代 iPhone 真机的通知授权、系统日历导入及到点展示验证。
 

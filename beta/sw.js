@@ -1,17 +1,18 @@
 const CACHE_PREFIX = 'pregnancy-daily-beta-';
-const CACHE_NAME = `${CACHE_PREFIX}20261128-beta5`;
+const CACHE_NAME = `${CACHE_PREFIX}20261128-beta6`;
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=20261128-beta5',
-  './app.js?v=20261128-beta5',
-  './calendar.js?v=20261128-beta5',
-  './records.js?v=20261128-beta5',
-  './care.js?v=20261128-beta5',
-  './wishes.js?v=20261128-beta5',
-  './visuals.js?v=20261128-beta5',
-  './meals.js?v=20261128-beta5',
-  './meals-ui.js?v=20261128-beta5',
+  './styles.css?v=20261128-beta6',
+  './app.js?v=20261128-beta6',
+  './calendar.js?v=20261128-beta6',
+  './records.js?v=20261128-beta6',
+  './care.js?v=20261128-beta6',
+  './growth.js?v=20261128-beta6',
+  './wishes.js?v=20261128-beta6',
+  './visuals.js?v=20261128-beta6',
+  './meals.js?v=20261128-beta6',
+  './meals-ui.js?v=20261128-beta6',
   './manifest.webmanifest',
   './icons/launch/640x1136.png',
   './icons/launch/1136x640.png',

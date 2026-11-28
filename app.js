@@ -1,12 +1,14 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod5';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod6';
 
-import { inkIcon } from './visuals.js?v=20261128-prod5';
-import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod5';
-import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod5';
+import { inkIcon } from './visuals.js?v=20261128-prod6';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod6';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod6';
 
-import { initMealReminders } from './meals-ui.js?v=20261128-prod5';
+import { initMealReminders } from './meals-ui.js?v=20261128-prod6';
 
-import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-prod5';
+import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-prod6';
+
+import { growthForDate } from './growth.js?v=20261128-prod6';
 
 const $ = selector => document.querySelector(selector);
 const storageKey = document.documentElement.dataset.environment === 'beta' ? 'together-pregnancy-beta-v1' : 'together-pregnancy-v1';
@@ -54,6 +56,33 @@ function renderHero() {
   let week;
   if (g.days < 0) week = '孕期开始前';
   else week = `${g.weeks} 周 + ${g.remainder} 天`;
+  const growth = growthForDate(state.selected, state.dueDate);
+  const isToday = state.selected === todayInShanghai();
+  $('#hero-date').textContent = `${isToday ? '今天' : '这一天'} · ${formatDate(state.selected)}`;
+  $('#hero-title').textContent = isToday ? '今天，慢慢长大。' : '每一天，都轻轻期待。';
+  $('#growth-day').textContent = growth.dayLabel;
+  $('#growth-visual').dataset.stage = growth.id;
+  $('#growth-title').textContent = growth.title;
+  $('#growth-caption').textContent = growth.caption;
+  $('#growth-sketch-note').textContent = growth.sketch;
+  $('#growth-svg-title').textContent = `${growth.title} · ${week}`;
+  $('#growth-svg-desc').textContent = `${growth.caption} 温柔的腹部轮廓与抽象成长圈层，仅作孕期陪伴插画，不表示实际发育或出生状态。`;
+  const belly = `M151 49c-14 18-16 37-13 56 c${growth.belly} 0 ${growth.belly + 15} 20 ${growth.belly + 15} 45 0 26-26 45-${growth.belly + 14} 47l-7 20`;
+  $('#growth-belly-fill').setAttribute('d', `${belly}h-37l8-27c-17-27-19-67-4-106l16-35Z`);
+  $('#growth-belly').setAttribute('d', `${belly}M115 49l-16 35c-15 39-13 79 4 106l-8 27`);
+  $('#growth-ring').setAttribute('rx', String(growth.ring));
+  $('#growth-ring').setAttribute('ry', String(growth.ring * .92));
+  $('#growth-ring').setAttribute('cx', String(growth.center));
+  $('#growth-seed').toggleAttribute('hidden', !growth.seed);
+  $('#growth-seed').setAttribute('transform', `translate(${growth.center - 171} 0)`);
+  $('#growth-baby').toggleAttribute('hidden', growth.seed);
+  $('#growth-baby-position').setAttribute('transform', `translate(${growth.center} 151) scale(${growth.scale}) translate(-169 -160)`);
+  const markers = calendarMarkers(state.selected, allMilestones());
+  const attention = markers.find(marker => !state.done[marker.id]);
+  const next = upcomingMarkers(state.selected, allMilestones()).find(marker => !state.done[marker.id]);
+  $('#today-focus').textContent = attention ? allMilestones().find(item => item.id === attention.id).title : markers.length ? '提醒已完成，给自己一点休息' : growth.focus;
+  $('#today-focus-link').textContent = attention ? '看提醒' : next ? '看计划' : '记一笔';
+  $('#today-focus-link').dataset.view = attention ? 'reminders' : next ? 'plans' : 'records';
   $('#hero-week').textContent = week;
   $('#hero-due').textContent = formatDate(state.dueDate, true);
   $('#hero-countdown').textContent = g.untilDue > 0 ? `距预产期 ${g.untilDue} 天` : g.untilDue === 0 ? '今天是预产期' : `已过预产期 ${-g.untilDue} 天`;
@@ -62,6 +91,15 @@ function renderHero() {
   $('#progress-fill').style.width = `${Math.max(0, Math.min(100, g.days / 280 * 100))}%`;
   $('#progress-fill').parentElement.setAttribute('aria-label', `参考孕期进度 ${Math.round(Math.max(0, Math.min(100, g.days / 280 * 100)))}%`);
 }
+
+$('#today-focus-link').addEventListener('click', event => {
+  event.preventDefault();
+  const view = event.currentTarget.dataset.view;
+  if (view !== 'reminders' && matchMedia('(max-width: 720px)').matches) setMobileView(view);
+  const target = view === 'plans' ? $('.next-section') : view === 'records' ? $('#records-heading') : $('#day-heading');
+  target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  target.setAttribute('tabindex', '-1'); target.focus({preventScroll:true});
+});
 
 function renderWish() {
   const wish = leoWish(state.dueDate);
