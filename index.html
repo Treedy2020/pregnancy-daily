@@ -8,7 +8,7 @@
     <title>一起等你 · 孕期日历</title>
     <link rel="stylesheet" href="./styles.css">
   </head>
-  <body>
+  <body data-mobile-view="today">
     <div class="app-shell">
       <header class="site-header">
         <a class="brand" href="./" aria-label="一起等你，返回首页"><span class="brand-mark" aria-hidden="true">✳</span><span>一起等你<small>OUR LITTLE JOURNEY</small></span></a>
@@ -32,19 +32,20 @@
           <div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div><div class="hero-sparkle" aria-hidden="true">✳</div>
         </section>
 
-        <div class="context-note"><span class="info-icon" aria-hidden="true">i</span><p>预产期由 2026 年 11 月 28 日“早孕 40 天”暂估，可能随医生核定孕周调整；所有日期均为参考，请以产科医生的安排为准。</p></div>
+        <div class="context-note"><span class="info-icon" aria-hidden="true">i</span><p class="context-full">默认预产期由 2026 年 11 月 28 日“早孕 40 天”暂估，可能随医生核定孕周调整；所有日期均为参考，请以产科医生的安排为准。</p><p class="context-short">预产期和日期仅供参考，以医生安排为准。</p></div>
 
         <div class="main-grid">
           <section class="day-column" aria-labelledby="day-heading">
+            <div class="day-panel">
             <div class="section-heading"><div><div class="section-kicker">THE DAY</div><h2 id="day-heading">今天的重要提醒</h2><p id="day-subtitle" class="section-subtitle">—</p></div><button id="back-today" class="today-button" type="button">回到今天</button></div>
             <div id="today-list" class="day-list" aria-live="polite"></div>
             <details class="add-reminder"><summary>＋ 为这一天添加提醒</summary><form id="custom-form"><label for="custom-title">提醒事项</label><input id="custom-title" maxlength="60" placeholder="例如：复查超声" required><label for="custom-note">备注（选填）</label><textarea id="custom-note" maxlength="500" rows="3" placeholder="例如：医生交代的时间或准备事项"></textarea><div class="custom-actions"><span>仅保存在当前浏览器，不会自动同步。</span><button class="primary-button" type="submit">保存提醒</button></div></form></details>
-            <div id="daily-care" class="daily-care"></div>
-            <div class="next-section"><div class="section-heading small-heading"><div><div class="section-kicker">COMING UP</div><h2>接下来</h2></div><button id="export-calendar" class="export-button" type="button"><span aria-hidden="true">↓</span> 导入手机日历</button></div><p class="section-subtitle export-caption">下载参考提醒，可自行导入手机日历；不代表已预约。</p><div id="upcoming-list" class="upcoming-list"></div></div>
+            </div>
+            <div class="next-section"><div class="section-heading small-heading"><div><div class="section-kicker">COMING UP</div><h2>接下来</h2></div><button id="export-calendar" class="export-button" type="button"><span aria-hidden="true">↓</span> 导入手机日历</button></div><p class="section-subtitle export-caption">下载参考提醒，可自行导入手机日历；不代表已预约。</p><div id="upcoming-list" class="upcoming-list"></div><div id="plans-pagination" class="plans-pagination" hidden><button id="plans-prev" type="button">上一页</button><span id="plans-page" aria-live="polite"></span><button id="plans-next" type="button">下一页</button></div></div>
           </section>
 
           <aside class="side-column">
-            <section class="calendar-card" aria-labelledby="calendar-title"><div class="calendar-top"><div><div class="section-kicker">YOUR CALENDAR</div><h2 id="calendar-title">选一天看看</h2></div><div class="calendar-nav"><button id="prev-month" class="icon-button" type="button" aria-label="上一个月">‹</button><button id="next-month" class="icon-button" type="button" aria-label="下一个月">›</button></div></div><div class="month-bar"><strong id="month-title">—</strong><label class="sr-only" for="month-picker">选择月份</label><input id="month-picker" type="month" min="2026-01" max="2099-12"></div><div class="weekday-row" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="calendar-grid" class="calendar-grid" aria-label="日期" role="group"></div><div class="calendar-legend"><span class="legend-dot"></span> 有重要提醒 <span class="legend-ring"></span> 今天</div></section>
+            <section class="calendar-card" aria-labelledby="calendar-title"><div class="calendar-top"><div><div class="section-kicker">YOUR CALENDAR</div><h2 id="calendar-title">选一天看看</h2></div><div class="calendar-nav"><button id="prev-month" class="icon-button" type="button" aria-label="上一个月">‹</button><button id="next-month" class="icon-button" type="button" aria-label="下一个月">›</button></div></div><div class="month-bar"><strong id="month-title">—</strong><label class="sr-only" for="month-picker">选择月份</label><input id="month-picker" type="month" min="2026-01" max="2099-12"></div><div class="weekday-row" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="calendar-grid" class="calendar-grid" aria-label="日期" role="group"></div><div class="calendar-legend"><span class="legend-ring"></span> 今天 <span class="calendar-legend-text">小字是参考节点或自定义提醒，点击查看</span></div></section>
 
             <details class="report-card"><summary><span><span class="section-kicker">FIRST CHECKUP</span><strong>第一次检查记录</strong><small>2026 年 11 月 28 日 · 点击查看</small></span><span class="summary-plus" aria-hidden="true">+</span></summary><div class="report-content"><p>经阴道超声：宫内见孕囊和卵黄囊，未见明显胚芽。请携原报告与产科医生确认复查时间。</p><p>另提示子宫浆膜下肌瘤（约 38 × 34 × 39 mm）；左卵巢单房囊性包块（约 34 × 25 × 33 mm，报告为 O-RADS 2 类）。后续如何随访请听取产科医生意见。</p><p class="report-note">这是一份便于就诊沟通的摘要，不能替代原始报告。</p></div></details>
 
@@ -56,6 +57,12 @@
       </main>
       <footer>MADE WITH CARE <span>✳</span> 每一天，都一起走</footer>
     </div>
+    <nav class="mobile-nav" aria-label="主要页面">
+      <button type="button" data-view="today" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.7 12 4l8.5 6.7V20h-6v-5.7h-5V20h-6z"/></svg><span>今日</span></button>
+      <button type="button" data-view="calendar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3.5v5M16 3.5v5M4 10.5h16M8 14h2M14 14h2M8 17h2"/></svg><span>日历</span></button>
+      <button type="button" data-view="plans" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h11M8.5 12h11M8.5 18h11M4.2 6l.9.9 1.5-1.8M4.2 12l.9.9 1.5-1.8M4.2 18l.9.9 1.5-1.8"/></svg><span>计划</span></button>
+      <button type="button" data-view="records" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10l4 4V20H5zM15 4.5v4h4M8 12h8M8 15.5h8"/></svg><span>记录</span></button>
+    </nav>
     <script type="module" src="./app.js"></script>
   </body>
 </html>

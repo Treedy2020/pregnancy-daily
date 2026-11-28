@@ -73,19 +73,42 @@ export function activeMilestones(date, milestones) {
   return milestones.filter(item => item.start <= date && date <= item.end);
 }
 
-export function upcomingMilestones(date, milestones, count = 3) {
-  return milestones.filter(item => item.start > date).sort((a,b) => a.start.localeCompare(b.start)).slice(0, count);
+// Show concrete reference dates rather than repeating a multi-week window in every cell.
+const markerLabels = {
+  'early-review': { start:'联系复查', alert:'复查参考', end:'复查参考末' },
+  booking: { start:'咨询建档' },
+  'first-scan': { start:'NT窗口', end:'NT窗口末' },
+  screening: { start:'产筛咨询', end:'产筛窗口末' },
+  anatomy: { start:'结构超声', end:'超声窗口末' },
+  glucose: { start:'糖耐筛查', end:'糖耐窗口末' },
+  'visit-28': { start:'孕晚期产检' },
+  'visit-32': { start:'预约产检' },
+  'birth-prep': { start:'待产准备' },
+  'visit-36': { start:'临产复诊' },
+  due: { start:'预产期' }
+};
+
+export function calendarMarkers(date, milestones) {
+  const markers = [];
+  for (const item of milestones) {
+    const labels = markerLabels[item.id];
+    const mark = (label, kind) => markers.push({ id:item.id, date, label, title:item.title, kind });
+    if (item.isCustom && item.start === date) mark(item.title, 'custom');
+    else if (labels) {
+      if (item.start === date && labels.start) mark(labels.start, 'start');
+      if (item.alertDate === date && item.alertDate !== item.start && labels.alert) mark(labels.alert, 'reference');
+      if (item.end === date && item.end !== item.start && labels.end) mark(labels.end, 'end');
+    }
+  }
+  return markers.sort((a, b) => Number(b.kind === 'custom') - Number(a.kind === 'custom'));
 }
 
-export function dailyCare(date, dueDate = DEFAULT_DUE) {
-  const { days } = gestation(date, dueDate);
-  if (days < 0) return null;
-  if (days > 280) return '已过预产期，请按产科安排持续随访；有疑似破水、出血、规律宫缩或胎动变化时及时联系产科。';
-  if (days < 84) return '一般建议每日补充叶酸 400 微克至孕 12 周；如果医生因个人情况建议不同剂量，以医嘱为准。';
-  if (days < 140) return '规律饮食、适当休息，避免饮酒；正在服用或计划使用药物时，先咨询医生或药师。';
-  if (days < 196) return '留意身体变化，与医生了解胎动及日常活动；任何让你担心的出血或腹痛都应及时咨询。';
-  if (days < 252) return '按预约规律产检。了解宝宝平时的胎动模式；胎动明显减少或变化时立即联系产科。';
-  return '保持产科联系方式畅通，随身准备产检资料；如有疑似破水、出血、规律宫缩或胎动变化，及时联系产科。';
+export function upcomingMarkers(date, milestones) {
+  const dates = new Set();
+  for (const item of milestones) {
+    for (const candidate of [item.start, item.alertDate, item.end]) if (candidate && candidate > date) dates.add(candidate);
+  }
+  return [...dates].sort().flatMap(day => calendarMarkers(day, milestones));
 }
 
 function escapeIcs(value) {

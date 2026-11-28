@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_DUE, parseDate, addDays, daysBetween, todayInShanghai, gestation, buildMilestones, activeMilestones, dailyCare, makeCalendar } from '../calendar.js';
+import { DEFAULT_DUE, parseDate, addDays, daysBetween, todayInShanghai, gestation, buildMilestones, activeMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from '../calendar.js';
 
 test('the examination day is 5+5 and the estimated due date is 40+0', () => {
   assert.deepEqual(gestation('2026-11-28'), { days:40, weeks:5, remainder:5, untilDue:240 });
@@ -38,10 +38,24 @@ test('updating the due date moves week-based windows, not the actual examination
   assert.equal(newList.due.start, '2027-08-02');
 });
 
-test('daily care does not instruct people to stop follow-up at the due date', () => {
-  assert.match(dailyCare('2026-11-28'), /叶酸/);
-  assert.match(dailyCare('2027-07-27'), /持续随访/);
-  assert.equal(dailyCare('2026-10-18'), null);
+test('only meaningful milestone dates get labels, with no repeated alerts on ordinary window days', () => {
+  const list = buildMilestones();
+  assert.deepEqual(calendarMarkers('2026-11-28', list).map(marker => marker.label), ['联系复查']);
+  assert.deepEqual(calendarMarkers('2026-11-29', list), []);
+  assert.deepEqual(calendarMarkers('2026-12-05', list).map(marker => marker.label), ['复查参考']);
+  assert.deepEqual(calendarMarkers('2026-12-06', list), []);
+  assert.deepEqual(calendarMarkers('2027-01-04', list).map(marker => marker.label), ['NT窗口']);
+  assert.deepEqual(calendarMarkers('2027-01-24', list).map(marker => marker.label), ['NT窗口末']);
+  assert.deepEqual(calendarMarkers('2027-05-03', list).map(marker => marker.label), ['糖耐窗口末', '孕晚期产检']);
+  assert.deepEqual(upcomingMarkers('2026-11-28', list).slice(0, 3).map(marker => marker.date), ['2026-11-30', '2026-12-05', '2026-12-12']);
+});
+
+test('custom reminders and changed due dates move the relevant calendar labels', () => {
+  const list = buildMilestones('2027-08-02');
+  list.push({ id:'custom-test', title:'去医院复查', description:'带报告', start:'2026-12-07', end:'2026-12-07', isCustom:true });
+  assert.equal(calendarMarkers('2026-12-07', list)[0].label, '去医院复查');
+  assert.deepEqual(calendarMarkers('2027-01-04', list), []);
+  assert.equal(calendarMarkers('2027-01-11', list)[0].label, 'NT窗口');
 });
 
 test('calendar export has timezone, useful alerts, escaped text and valid UTF-8 line folding', () => {
