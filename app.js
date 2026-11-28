@@ -1,4 +1,4 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-mobile';
 
 const $ = selector => document.querySelector(selector);
 const storageKey = 'together-pregnancy-v1';
