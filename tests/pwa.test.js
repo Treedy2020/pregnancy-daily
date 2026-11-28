@@ -11,14 +11,29 @@ async function worker(environment) {
   const scope = `https://treedy2020.github.io/pregnancy-daily/${beta ? 'beta/' : ''}`;
   const handlers = {};
   const deleted = [];
+  const opened = [];
+  const focused = [];
+  const clients = [];
   const keys = ['pregnancy-daily-prod-old', 'pregnancy-daily-beta-old', 'unrelated-cache'];
   vm.runInNewContext(await read(`${beta ? 'beta/' : ''}sw.js`), {
     URL, Response, fetch: async () => new Response('online'),
-    self: { registration: { scope }, addEventListener: (type, fn) => { handlers[type] = fn; }, clients: { claim: async () => {} } },
+    self: { registration: { scope }, addEventListener: (type, fn) => { handlers[type] = fn; }, clients: { claim: async () => {}, matchAll:async () => clients, openWindow:async url => opened.push(url) } },
     caches: { keys: async () => keys, delete: async key => { deleted.push(key); }, open: async () => ({ match: async () => undefined }) }
   });
-  return { handlers, deleted, scope };
+  return { handlers, deleted, scope, opened, focused, clients };
 }
+
+test('notification clicks focus or open only the worker environment', async () => {
+  for (const environment of ['prod','beta']) {
+    const {handlers,scope,opened,focused,clients} = await worker(environment);
+    let completion, closed = 0;
+    const click = () => handlers.notificationclick({notification:{close:() => closed++,data:{url:'https://other.example/'}},waitUntil:promise => {completion=promise;}});
+    clients.push({url:environment === 'prod' ? `${scope}beta/` : scope.replace('beta/',''),focus:async () => assert.fail('focused other environment')});
+    click(); await completion; assert.deepEqual(opened,[scope]);
+    clients.push({url:`${scope}?view=today`,focus:async () => focused.push(scope)});
+    click(); await completion; assert.deepEqual(focused,[scope]); assert.equal(closed,2);
+  }
+});
 
 test('both manifests resolve to their own installation and icon paths', async () => {
   for (const beta of [false, true]) {

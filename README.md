@@ -18,6 +18,18 @@
 
 所有应用图标和装饰使用自制 SVG 或 CSS 线条，无 emoji 图标。页面中部的宝宝、日历和检查单用 SVG `pathLength`、`stroke-dasharray` / `stroke-dashoffset` 配合 CSS 描绘线条与圈注，轻微漂浮和呼吸只变换 SVG 分组。`prefers-reduced-motion: reduce` 下线条完整显示且停止动画。无 Lottie / Rive 或新增运行时依赖。
 
+## 饭点提醒与 iPhone 日历
+
+“今日”提供饭点提醒卡片，早餐 09:00、午餐 12:00、晚餐 18:00 按手机当地时间分别勾选。网页提醒默认关闭，用户启用或点击授权按钮时才申请 Notification 权限；未支持、拒绝、关闭授权弹窗或通知发送失败时，页面提示使用系统日历。页面打开且可运行时每 15 秒检查当前分钟，优先通过本环境 service worker 的 `showNotification` 发通知，桌面浏览器可回退到 Notification 构造器。每餐每天发送后记录日期，避免正常重复检查再次通知，不补发错过的饭点。通知点击只聚焦或打开对应正式 / Beta 首页。
+
+**网页提醒需要打开应用并保持可运行。** iOS 16.4 及以上的主屏幕 PWA 支持 Web Push，但通常需要服务端推送、推送订阅和用户授权。本站是静态 GitHub Pages，无后端、未接入 Web Push；Notification 和 service worker 本身不能像原生 App 一样保证应用关闭、后台挂起或系统休眠后每天定时本地通知。授权也不能改变这一限制。
+
+更稳定的方案是“下载系统日历提醒”：选择从明天起 90、180（默认）或 280 天，导出勾选的三餐。每餐一个事件，以浮动当地时间 `DTSTART`、`RRULE:FREQ=DAILY;COUNT=…` 和到点 `VALARM` 重复。可直接导入支持的日历；iPhone Safari 没有导入入口时，可把“文件”中的 `.ics` 分享给自己的邮件，在 iPhone 邮件打开附件并添加到日历；也可用 Mac 日历导入后通过 iCloud 同步。检查系统日历通知权限及事件提醒后，由系统日历负责通知，关闭 PWA 也更可靠；实际通知仍受系统设置影响。
+
+建议使用单独的“饭点提醒”日历，停用时删除该日历。网页开关不会取消已经导入的事件；重复导入或同时开启网页和日历可能造成重复提醒。日历不含检查记录或附件。
+
+设置及每日发送日期使用独立 localStorage 键：正式版 `pregnancy-daily-prod-meals-v1`，Beta `pregnancy-daily-beta-meals-v1`；不改写记录存储。两版通知 tag、日历 UID、日历名称及文件名分别区分环境，新增模块各自在自己的离线缓存内。通知权限仍由浏览器 / 系统管理，不保证两版权限分别授予。
+
 ## 本地运行和检查
 
 ```sh
@@ -62,12 +74,16 @@ python3 -m http.server 4174 --bind 127.0.0.1 --directory /home/simonlong/Project
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-care.cjs
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-meals.cjs
 # 已发布后，可使用同一检查验证线上：
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-care.cjs https://treedy2020.github.io/pregnancy-daily/
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-meals.cjs https://treedy2020.github.io/pregnancy-daily/
 ```
 
 该脚本在新的临时浏览器空间内验证两版页面、manifest、实际 worker 控制范围、缓存、四个入口、重要日期、自定义记录隔离、日历导出与离线刷新，不改变现有浏览器中的记录。阶段建议脚本验证 HCG 的四个查看入口、六类建议、阶段边界、旧版记录迁移与移除状态、离线查看及两版默认记录隔离。素材脚本额外验证旧数据迁移、摘要文本安全、图片大小/格式及存储失败、附件隔离、离线读取与删除、减少动态效果和 320 / 360 / 720 / 1280 px 页面宽度。
+
+饭点脚本验证三餐真实前台计时逻辑（模拟时钟与通知 API）、当天去重、不支持通知时的回退、两版独立开关与周期、ICS 内容及离线下载、原检查记录保留和四种屏幕宽度。单元测试补充拒绝 / 取消 / 失败的权限处理、iOS 通知构造器失败回退、日历跨年日期、当地时间及有限重复、UTF-8 折行和通知点击环境隔离。这些自动检查不替代 iPhone 真机的通知授权、系统日历导入及到点展示验证。
 
 iPhone 使用 Safari 分享菜单中的“添加到主屏幕”，Android 使用 Chrome 的安装菜单。Beta 需从 Beta URL 单独安装。已有正式桌面入口可继续使用；若系统保留旧名称或旧图标，删除桌面入口后重新添加，不要清理浏览器站点数据，以免丢失本机记录。

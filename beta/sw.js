@@ -1,14 +1,16 @@
 const CACHE_PREFIX = 'pregnancy-daily-beta-';
-const CACHE_NAME = `${CACHE_PREFIX}20261128-beta3`;
+const CACHE_NAME = `${CACHE_PREFIX}20261128-beta4`;
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=20261128-beta3',
-  './app.js?v=20261128-beta3',
-  './calendar.js?v=20261128-beta3',
-  './records.js?v=20261128-beta3',
-  './care.js?v=20261128-beta3',
-  './visuals.js?v=20261128-beta3',
+  './styles.css?v=20261128-beta4',
+  './app.js?v=20261128-beta4',
+  './calendar.js?v=20261128-beta4',
+  './records.js?v=20261128-beta4',
+  './care.js?v=20261128-beta4',
+  './visuals.js?v=20261128-beta4',
+  './meals.js?v=20261128-beta4',
+  './meals-ui.js?v=20261128-beta4',
   './manifest.webmanifest',
   './icons/app.svg',
   './icons/icon-192.png',
@@ -41,4 +43,18 @@ self.addEventListener('fetch', event => {
     return;
   }
   event.respondWith(caches.open(CACHE_NAME).then(async cache => await cache.match(request) || fetch(request)));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  // Use our own scope, never a notification-provided URL or another environment.
+  const target = new URL('./', self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({type:'window', includeUncontrolled:true}).then(async clients => {
+    const client = clients.find(client => {
+      const url = new URL(client.url);
+      return url.origin === new URL(target).origin && url.pathname === new URL(target).pathname;
+    });
+    if (client) return client.focus();
+    return self.clients.openWindow(target);
+  }));
 });

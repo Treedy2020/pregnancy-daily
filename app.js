@@ -1,8 +1,10 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod3';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod4';
 
-import { inkIcon } from './visuals.js?v=20261128-prod3';
-import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod3';
-import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod3';
+import { inkIcon } from './visuals.js?v=20261128-prod4';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod4';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod4';
+
+import { initMealReminders } from './meals-ui.js?v=20261128-prod4';
 
 const $ = selector => document.querySelector(selector);
 const storageKey = document.documentElement.dataset.environment === 'beta' ? 'together-pregnancy-beta-v1' : 'together-pregnancy-v1';
@@ -346,6 +348,7 @@ for (const list of [$('#day-material-list'), $('#records-list')]) list.addEventL
 
 render();
 persist();
+initMealReminders();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
