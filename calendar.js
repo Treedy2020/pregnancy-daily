@@ -65,7 +65,7 @@ export function buildMilestones(dueDate = DEFAULT_DUE) {
     { id:'visit-32', title:'继续按预约产检', tag:'规律产检', icon:'♡', start:at(224), end:at(251), description:'根据医生安排继续产检，确认胎儿生长情况与后续就诊计划。已经感觉到胎动后，如胎动明显减少或规律改变，应立即联系产科。', windowLabel:'参考：孕 32 周至 35 周 + 6 天' },
     { id:'birth-prep', title:'准备分娩及入院用品', tag:'待产准备', icon:'✧', start:at(245), end:at(258), description:'整理证件、产检资料和待产用品，确认医院联系方式、交通路线与陪同安排；具体分娩计划与产科医生沟通。', windowLabel:'参考：孕 35 周至 36 周 + 6 天' },
     { id:'visit-36', title:'确认临近分娩的复诊安排', tag:'规律产检', icon:'♡', start:at(252), end:at(279), description:'根据产科预约继续随访，确认何时返院。出现疑似破水、明显出血、规律宫缩或胎动减少时，请及时联系产科。', windowLabel:'参考：孕 36 周至 39 周 + 6 天' },
-    { id:'due', title:'暂估预产期', tag:'预产期', icon:'✳', important:true, start:dueDate, end:dueDate, description:'预产期是估算日期，并不代表宝宝一定在今天出生。请按产科安排持续随访，并留意医生告知的入院信号。', windowLabel:'具体安排以产科医生意见为准' }
+    { id:'due', title:dueDate === DEFAULT_DUE ? '暂估预产期' : '预产期', tag:'预产期', icon:'✳', important:true, start:dueDate, end:dueDate, description:'预产期是估算日期，并不代表宝宝一定在今天出生。请按产科安排持续随访，并留意医生告知的入院信号。', windowLabel:'具体安排以产科医生意见为准' }
   ];
 }
 
