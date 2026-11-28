@@ -24,7 +24,12 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
         caches:await caches.keys(),
         environment:document.documentElement.dataset.environment,
         overflow:document.documentElement.scrollWidth > document.documentElement.clientWidth,
-        manifest:await (await fetch(document.querySelector('link[rel=manifest]').href)).json()
+        manifest:await (await fetch(document.querySelector('link[rel=manifest]').href)).json(),
+        theme:document.querySelector('meta[name=theme-color]').content,
+        statusBar:document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content,
+        scheme:getComputedStyle(document.documentElement).colorScheme,
+        backgrounds:[document.documentElement,document.body].map(node => getComputedStyle(node).backgroundColor),
+        launchImages:document.querySelectorAll('link[rel=apple-touch-startup-image]').length
       }));
       assert.equal(actual.scope, expectedScope);
       assert.equal(actual.controller, expectedScope + 'sw.js');
@@ -33,6 +38,13 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       assert.equal(actual.manifest.scope, new URL(url).pathname);
       assert.equal(actual.manifest.start_url, actual.manifest.scope);
       assert.equal(actual.manifest.id, actual.manifest.scope);
+      assert.equal(actual.theme, '#fffaf3');
+      assert.equal(actual.manifest.theme_color,actual.theme);
+      assert.equal(actual.manifest.background_color,actual.theme);
+      assert.equal(actual.statusBar,'default');
+      assert.equal(actual.scheme,'light');
+      assert.deepEqual(actual.backgrounds,['rgb(255, 250, 243)','rgb(255, 250, 243)']);
+      assert.equal(actual.launchImages,22);
       assert.equal(/Beta/i.test(actual.manifest.name), beta);
       assert.equal(await page.locator('.beta-badge').count(), beta ? 1 : 0);
       if (!beta) assert.doesNotMatch(await page.locator('body').innerText(), /Beta/i);
@@ -52,6 +64,22 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
         assert.equal(await page.locator('body').getAttribute('data-mobile-view'), view);
       }
       await page.locator('.mobile-nav [data-view="calendar"]').click();
+      assert.equal(await page.locator('.wish-card').isVisible(),true);
+      assert.match(await page.locator('#wish-priority').innerText(),/尽量足孕足月.*医生建议.*母婴安全/);
+      assert.match(await page.locator('#wish-note').innerText(),/不为星座推迟或改变检查、治疗和分娩安排/);
+      assert.match(await page.locator('#wish-range').innerText(),/2027 年 7 月 23 日–8 月 22 日/);
+      await page.locator('#settings-toggle').click();
+      await page.locator('#due-input').fill('2028-08-23');
+      await page.locator('#due-form button[type=submit]').click();
+      assert.match(await page.locator('#wish-range').innerText(),/2028 年/);
+      assert.match(await page.locator('#wish-due-note').innerText(),/不在.*也没关系/);
+      await page.locator('#settings-toggle').click();
+      await page.locator('#reset-due').click();
+      await page.locator('#settings-toggle').click();
+      assert.match(await page.locator('#wish-due-note').innerText(),/只是估算.*不确定性/);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal(await page.locator('.wish-lion .draw-line').evaluate(node => getComputedStyle(node).animationName),'none');
+      assert.equal(await page.locator('.wish-lion .draw-line').evaluate(node => getComputedStyle(node).strokeDashoffset),'0px');
       await page.locator('#month-picker').fill('2026-11');
       await page.locator('#month-picker').dispatchEvent('change');
       assert.match(await page.locator('[data-date="2026-11-28"]').innerText(), /联系复查/);
@@ -65,6 +93,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       await page.locator('#export-calendar').click();
       const download = await downloadPromise;
       const ics = await fs.readFile(await download.path(), 'utf8');
+      assert.doesNotMatch(ics,/狮子座|星座|小心愿/);
       assert.equal(/Beta/.test(download.suggestedFilename()), beta);
       assert.equal(/X-WR-CALNAME:孕期参考提醒 Beta/.test(ics), beta);
       await page.locator('.mobile-nav [data-view="today"]').click();
@@ -91,6 +120,8 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       await pages[i].reload({waitUntil:'networkidle'});
       assert.equal(await pages[i].locator('.beta-badge').count(), i);
       await pages[i].locator('.mobile-nav [data-view="calendar"]').click();
+      assert.equal(await pages[i].locator('.wish-card').isVisible(),true);
+      assert.match(await pages[i].locator('#wish-priority').innerText(),/足月优先/);
       await pages[i].locator('#month-picker').fill('2026-11');
       await pages[i].locator('#month-picker').dispatchEvent('change');
       await pages[i].locator('[data-date="2026-11-29"]').click();

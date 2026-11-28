@@ -6,6 +6,32 @@ import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
 
+test('warm iOS launch configuration matches page and manifest in both environments', async () => {
+  for (const dir of ['', 'beta/']) {
+    const manifest = JSON.parse(await read(`${dir}manifest.webmanifest`));
+    assert.equal(manifest.theme_color, '#fffaf3');
+    assert.equal(manifest.background_color, manifest.theme_color);
+    const html = await read(`${dir}index.html`);
+    assert.match(html, /name="theme-color" content="#fffaf3"/);
+    assert.match(html, /name="color-scheme" content="light"/);
+    assert.match(html, /name="apple-mobile-web-app-status-bar-style" content="default"/);
+    assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);
+    assert.match(html, /viewport-fit=cover/);
+    assert.match(html, /<style>html\{color-scheme:light;background:#fffaf3\}body\{[^}]*background:#fffaf3/);
+    const links = [...html.matchAll(/rel="apple-touch-startup-image" href="\.\/(icons\/launch\/(\d+)x(\d+)\.png)" media="([^"]+)"/g)];
+    assert.equal(links.length, 22);
+    for (const [,file,w,h,media] of links) {
+      const png = await readFile(new URL(`${dir}${file}`,root));
+      assert.equal(png.readUInt32BE(16),Number(w));
+      assert.equal(png.readUInt32BE(20),Number(h));
+      const [,dw,dh,scale,orientation] = media.match(/device-width: (\d+)px.*device-height: (\d+)px.*pixel-ratio: (\d+).*orientation: (\w+)/);
+      assert.equal(Number(w),Number(orientation === 'portrait' ? dw : dh)*Number(scale));
+      assert.equal(Number(h),Number(orientation === 'portrait' ? dh : dw)*Number(scale));
+      assert.ok((await read(`${dir}sw.js`)).includes(`'./${file}'`));
+    }
+  }
+});
+
 async function worker(environment) {
   const beta = environment === 'beta';
   const scope = `https://treedy2020.github.io/pregnancy-daily/${beta ? 'beta/' : ''}`;

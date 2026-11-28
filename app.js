@@ -1,10 +1,12 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod4';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-prod5';
 
-import { inkIcon } from './visuals.js?v=20261128-prod4';
-import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod4';
-import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod4';
+import { inkIcon } from './visuals.js?v=20261128-prod5';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-prod5';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-prod5';
 
-import { initMealReminders } from './meals-ui.js?v=20261128-prod4';
+import { initMealReminders } from './meals-ui.js?v=20261128-prod5';
+
+import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-prod5';
 
 const $ = selector => document.querySelector(selector);
 const storageKey = document.documentElement.dataset.environment === 'beta' ? 'together-pregnancy-beta-v1' : 'together-pregnancy-v1';
@@ -59,6 +61,14 @@ function renderHero() {
   $('#due-label').textContent = state.dueDate === DEFAULT_DUE ? '暂估预产期' : '已设置预产期';
   $('#progress-fill').style.width = `${Math.max(0, Math.min(100, g.days / 280 * 100))}%`;
   $('#progress-fill').parentElement.setAttribute('aria-label', `参考孕期进度 ${Math.round(Math.max(0, Math.min(100, g.days / 280 * 100)))}%`);
+}
+
+function renderWish() {
+  const wish = leoWish(state.dueDate);
+  $('#wish-priority').textContent = WISH_PRIORITY;
+  $('#wish-note').textContent = WISH_NOTE;
+  $('#wish-range').textContent = wish.range;
+  $('#wish-due-note').textContent = wish.note;
 }
 
 function reminderCard(item, marker) {
@@ -172,7 +182,7 @@ function renderCalendar(milestones) {
 
 function render() {
   const milestones = allMilestones();
-  renderHero(); renderDay(milestones); renderCalendar(milestones); renderMaterials(); renderCare();
+  renderHero(); renderWish(); renderDay(milestones); renderCalendar(milestones); renderMaterials(); renderCare();
   $('#due-input').value = state.dueDate;
 }
 

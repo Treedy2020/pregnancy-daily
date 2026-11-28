@@ -41,7 +41,7 @@
 }
 
 /* A small hand-drawn visual language: soft paper, uneven corners, and ink strokes. */
-:root{background:#f8f6fa;color:#2c263b}
+:root{background:#fffaf3;color:#2c263b}
 .brand-mark{background:#f0e4f5;border:1px solid #e7d8ec;border-radius:14px 15px 12px 16px;transform:rotate(-3deg)}
 .brand-mark svg{width:29px;height:29px;fill:none;stroke:#644b7c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .brand-mark .brand-heart{fill:#efacc0;stroke:#644b7c;stroke-width:1.8}
@@ -89,3 +89,10 @@
 
 .meal-card{margin:18px 0;padding:18px;background:#fffaf3;border:1px solid #e7d9df;border-radius:19px 24px 18px 22px;color:#74647c}.meal-card h3{display:flex;align-items:center;gap:8px;margin:0;color:#765984;font-size:18px}.meal-card p{font-size:12px;line-height:1.8;margin:10px 0}.meal-times{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.meal-times label{padding:8px 10px;background:#f4edf6;border-radius:12px;font-size:13px}.meal-card input{accent-color:#765984}.meal-card input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin-right:4px}.meal-web-toggle{display:block;margin:14px 0;font-size:14px}.meal-export{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;font-size:13px}.meal-export select{background:#fff;border:1px solid #d9c5de;border-radius:9px;padding:9px;color:#60496d;font:inherit}.meal-help summary{cursor:pointer;font-size:13px;color:#765984}.meal-limit{padding:10px;background:#f4edf6;border-radius:10px}.meal-card button:disabled{opacity:.6;cursor:default}.meal-card #meal-status:empty{display:none}
 @media(max-width:720px){.meal-card{padding:16px 14px}body[data-mobile-view=plans] .meal-card{display:none}}
+
+/* Warm paper also covers iOS safe areas and restored standalone windows. */
+:root{color-scheme:light;background:#fffaf3}html,body{min-height:100%;background:#fffaf3}body{min-height:100vh;min-height:100dvh}.app-shell{padding-top:env(safe-area-inset-top,0px)}
+.hero-wish{grid-column:1/-1;margin:14px 0 0;font-size:12px;line-height:1.7;color:#fff1e4}.hero-wish small{font-size:11px;color:#ecdeee}
+.wish-card{margin:17px 0;padding:18px 20px;background:#fff6e9;border:1px dashed #d6bbac;border-radius:23px 18px 25px 17px;color:#705763;box-shadow:0 4px 16px #59406c06}.wish-heading{display:flex;align-items:center;gap:12px}.wish-card h2{font-family:"Kaiti SC",STKaiti,KaiTi,"DFKai-SB",cursive;font-size:21px;line-height:1.5;letter-spacing:.04em;margin:0}.wish-badge{display:inline-block;margin-top:5px;padding:2px 10px;border:1px solid #cdb5ba;border-radius:45% 55% 48% 52% / 52% 46% 54% 48%;font-size:12px;transform:rotate(-2deg)}.wish-card p{margin-top:12px;font-size:12px;line-height:1.85}.wish-range{color:#927a83}.wish-lion{width:82px;height:auto;flex:0 0 82px;fill:#fffdf8;stroke:#8a6471;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.wish-lion .wish-mane{fill:#f5d8aa}.wish-lion .wish-spark{fill:none;stroke:#be8e9d}.material-doodle strong,.day-doodle strong{font-family:"Kaiti SC",STKaiti,KaiTi,"DFKai-SB",cursive;letter-spacing:.05em}
+@media(max-width:720px){.wish-card{padding:16px;margin-top:14px}.wish-card h2{font-size:20px}.wish-lion{width:68px;flex-basis:68px}.hero-wish{margin-top:8px}body[data-mobile-view=plans] .wish-card,body[data-mobile-view=records] .wish-card{display:none}}
+@media(prefers-reduced-motion:reduce){.wish-lion .draw-line{animation:none;stroke-dashoffset:0}}

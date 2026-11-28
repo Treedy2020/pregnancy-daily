@@ -1,4 +1,4 @@
-import { MEALS, mealStorageKey, normalizeMealSettings, localDate, dueMeals, requestMealPermission, showMealNotification, makeMealCalendar } from './meals.js?v=20261128-prod4';
+import { MEALS, mealStorageKey, normalizeMealSettings, localDate, dueMeals, requestMealPermission, showMealNotification, makeMealCalendar } from './meals.js?v=20261128-prod5';
 
 export function initMealReminders() {
   const environment = document.documentElement.dataset.environment;

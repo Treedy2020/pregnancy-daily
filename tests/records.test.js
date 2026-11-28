@@ -49,7 +49,7 @@ test('deleted examples stay deleted; persisted records reject invalid dates and 
 
 test('both offline shells cache every versioned module; UI sources contain no emoji glyphs', async () => {
   for (const directory of ['', 'beta/']) {
-    for (const file of ['index.html','styles.css','app.js','calendar.js','records.js','care.js','meals.js','meals-ui.js','visuals.js','icons/app.svg']) {
+    for (const file of ['index.html','styles.css','app.js','calendar.js','records.js','care.js','wishes.js','meals.js','meals-ui.js','visuals.js','icons/app.svg']) {
       const source = await readFile(new URL(`../${directory}${file}`, import.meta.url), 'utf8');
       assert.doesNotMatch(source, /[\p{Extended_Pictographic}\uFE0F\u270E\u2713\u25CC\u25C7]/u, file);
       if (file === 'index.html' || file.endsWith('.js')) {
@@ -66,6 +66,6 @@ test('both environments share anonymous records and care rules with local module
   for (const file of ['records.js','care.js']) {
     const prod = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
     const beta = await readFile(new URL(`../beta/${file}`, import.meta.url), 'utf8');
-    assert.equal(prod.replaceAll('20261128-prod4','20261128-beta4'), beta);
+    assert.equal(prod.replaceAll('20261128-prod5','20261128-beta5'), beta);
   }
 });

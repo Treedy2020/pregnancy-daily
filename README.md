@@ -18,6 +18,18 @@
 
 所有应用图标和装饰使用自制 SVG 或 CSS 线条，无 emoji 图标。页面中部的宝宝、日历和检查单用 SVG `pathLength`、`stroke-dasharray` / `stroke-dashoffset` 配合 CSS 描绘线条与圈注，轻微漂浮和呼吸只变换 SVG 分组。`prefers-reduced-motion: reduce` 下线条完整显示且停止动画。无 Lottie / Rive 或新增运行时依赖。
 
+## 狮子座宝宝小心愿与暖色启动画面
+
+预产期旁显示“狮子座宝宝小心愿 · 足月优先”，日历下方有手绘小狮子目标卡片。卡片明确“希望健康、尽量足孕足月，按医生建议随访，以母婴安全为准”。常见狮子座日期采用预产期当年的 7 月 23 日–8 月 22 日，仅作心愿参考；调整预产期会同步更新年份与区间说明。预产期在区间内也只是估算，不预测出生日期；区间外显示“也没关系，每一天到来的你都值得期待”。明确不为星座推迟或改变检查、治疗和分娩安排，不新增医疗提醒或导出星座日历事件。
+
+两版统一 HTML `theme-color`、manifest `theme_color` / `background_color`、根元素及 body 背景为暖奶油色 `#fffaf3`，声明 `color-scheme: light`，保留 iOS `apple-mobile-web-app-status-bar-style: default`，配合 `viewport-fit=cover` 和安全区留白。HTML 内联首帧背景使外部 CSS / JS 尚未加载时也保持浅色；夜间系统偏好下页面仍为浅色。原深紫背景的 SVG 图标改成暖纸色，重新导出四种 PNG 图标。
+
+为 11 组常见 iPhone 逻辑屏幕尺寸与像素比例提供横竖屏共 22 张 `apple-touch-startup-image`，每版使用自己的手绘图标，Beta 保留图标 BETA 标识；所有启动图为不透明暖纸色 PNG，纳入各自离线缓存。`scripts/generate-launch.cjs` 用已有 Playwright / Chromium 将仓库 SVG 导出为图标和启动图，可重复执行，不增加应用依赖。两版 HTML、模块引用、worker 资源与缓存均升级为 `20261128-prod5` / `20261128-beta5`，保留记录、附件、提醒与环境隔离。
+
+小狮子使用自制 inline SVG，鬃毛轻量描线；目标标题、今日手绘旁文案采用系统楷体 / 手写字体候选，纸片边框与圈注保持不规则线条。原中间宝宝 / 日历 / 检查单的轻微漂浮与呼吸保留；所有描线在 `prefers-reduced-motion: reduce` 下完整静止显示，无 emoji 或新增动画运行时。
+
+自动检查不能代替 iPhone 真机的主屏幕启动与锁屏恢复验证。iOS 可能保留安装时的图标 / 启动画面；若更新后仍显示旧画面，先联网打开，再移除桌面入口并重新添加，保留浏览器站点数据以保护本机记录。未覆盖屏幕尺寸由系统自行处理。
+
 ## 饭点提醒与 iPhone 日历
 
 “今日”提供饭点提醒卡片，早餐 09:00、午餐 12:00、晚餐 18:00 按手机当地时间分别勾选。网页提醒默认关闭，用户启用或点击授权按钮时才申请 Notification 权限；未支持、拒绝、关闭授权弹窗或通知发送失败时，页面提示使用系统日历。页面打开且可运行时每 15 秒检查当前分钟，优先通过本环境 service worker 的 `showNotification` 发通知，桌面浏览器可回退到 Notification 构造器。每餐每天发送后记录日期，避免正常重复检查再次通知，不补发错过的饭点。通知点击只聚焦或打开对应正式 / Beta 首页。
@@ -71,11 +83,15 @@ python3 -m http.server 4174 --bind 127.0.0.1 --directory /home/simonlong/Project
 `npm test` 检查日期规则、两版安装路径、图标尺寸、worker 跨环境请求排除及旧缓存清理。另有可选的真实浏览器检查，使用环境中已有的 Playwright / Chromium，无需增加应用依赖：
 
 ```sh
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-launch.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-care.cjs
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-meals.cjs
+# 重新导出手绘图标与启动图（更新素材时执行）：
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/generate-launch.cjs
 # 已发布后，可使用同一检查验证线上：
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-launch.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-pwa.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-materials.cjs https://treedy2020.github.io/pregnancy-daily/
 PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-care.cjs https://treedy2020.github.io/pregnancy-daily/
