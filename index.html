@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5fb">
+    <meta name="description" content="按天查看孕期提醒和产检时间窗口。">
+    <title>一起等你 · 孕期日历</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="一起等你，返回首页"><span class="brand-mark" aria-hidden="true">✳</span><span>一起等你<small>OUR LITTLE JOURNEY</small></span></a>
+        <button id="settings-toggle" class="text-button" type="button" aria-expanded="false" aria-controls="settings-panel"><span aria-hidden="true">⚙</span> 设置预产期</button>
+      </header>
+      <p id="storage-error" class="storage-error" role="alert" hidden>当前浏览器无法保存本机记录；关闭页面后，新增提醒和设置可能丢失。请检查浏览器的存储设置。</p>
+
+      <section class="settings-panel" id="settings-panel" hidden aria-label="预产期设置">
+        <div><strong>医生确认预产期后，可以在这里更新</strong><p>修改后，孕周和按孕周计算的参考窗口会一起更新。本次超声的复查日期不受影响。</p></div>
+        <form id="due-form" class="settings-form">
+          <label for="due-input">预产期</label>
+          <div class="settings-controls"><input id="due-input" type="date" min="2026-11-28" max="2099-12-31" required><button class="primary-button" type="submit">保存日期</button><button id="reset-due" class="plain-button" type="button">恢复暂估日期</button></div>
+        </form>
+        <p class="storage-note">调整和完成状态仅保存在当前浏览器，不会自动同步到其他设备。</p>
+      </section>
+
+      <main>
+        <section class="hero" aria-label="孕期进度">
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> OUR LITTLE JOURNEY</div><h1>每一天，都值得<br><span>被温柔照顾。</span></h1><p>把重要的事记下来，一起安心地期待。</p></div>
+          <div class="hero-stats"><div><span class="hero-label">选择日期的孕周</span><strong id="hero-week">—</strong><span id="hero-week-caption" class="hero-caption">以暂估预产期计算</span></div><div class="hero-separator"></div><div><span class="hero-label" id="due-label">暂估预产期</span><strong id="hero-due">—</strong><span id="hero-countdown" class="hero-caption">—</span></div><div class="progress-track" aria-label="孕期进度"><span id="progress-fill"></span></div></div>
+          <div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div><div class="hero-sparkle" aria-hidden="true">✳</div>
+        </section>
+
+        <div class="context-note"><span class="info-icon" aria-hidden="true">i</span><p>预产期由 2026 年 11 月 28 日“早孕 40 天”暂估，可能随医生核定孕周调整；所有日期均为参考，请以产科医生的安排为准。</p></div>
+
+        <div class="main-grid">
+          <section class="day-column" aria-labelledby="day-heading">
+            <div class="section-heading"><div><div class="section-kicker">THE DAY</div><h2 id="day-heading">今天的重要提醒</h2><p id="day-subtitle" class="section-subtitle">—</p></div><button id="back-today" class="today-button" type="button">回到今天</button></div>
+            <div id="today-list" class="day-list" aria-live="polite"></div>
+            <details class="add-reminder"><summary>＋ 为这一天添加提醒</summary><form id="custom-form"><label for="custom-title">提醒事项</label><input id="custom-title" maxlength="60" placeholder="例如：复查超声" required><label for="custom-note">备注（选填）</label><textarea id="custom-note" maxlength="500" rows="3" placeholder="例如：医生交代的时间或准备事项"></textarea><div class="custom-actions"><span>仅保存在当前浏览器，不会自动同步。</span><button class="primary-button" type="submit">保存提醒</button></div></form></details>
+            <div id="daily-care" class="daily-care"></div>
+            <div class="next-section"><div class="section-heading small-heading"><div><div class="section-kicker">COMING UP</div><h2>接下来</h2></div><button id="export-calendar" class="export-button" type="button"><span aria-hidden="true">↓</span> 导入手机日历</button></div><p class="section-subtitle export-caption">下载参考提醒，可自行导入手机日历；不代表已预约。</p><div id="upcoming-list" class="upcoming-list"></div></div>
+          </section>
+
+          <aside class="side-column">
+            <section class="calendar-card" aria-labelledby="calendar-title"><div class="calendar-top"><div><div class="section-kicker">YOUR CALENDAR</div><h2 id="calendar-title">选一天看看</h2></div><div class="calendar-nav"><button id="prev-month" class="icon-button" type="button" aria-label="上一个月">‹</button><button id="next-month" class="icon-button" type="button" aria-label="下一个月">›</button></div></div><div class="month-bar"><strong id="month-title">—</strong><label class="sr-only" for="month-picker">选择月份</label><input id="month-picker" type="month" min="2026-01" max="2099-12"></div><div class="weekday-row" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="calendar-grid" class="calendar-grid" aria-label="日期" role="group"></div><div class="calendar-legend"><span class="legend-dot"></span> 有重要提醒 <span class="legend-ring"></span> 今天</div></section>
+
+            <details class="report-card"><summary><span><span class="section-kicker">FIRST CHECKUP</span><strong>第一次检查记录</strong><small>2026 年 11 月 28 日 · 点击查看</small></span><span class="summary-plus" aria-hidden="true">+</span></summary><div class="report-content"><p>经阴道超声：宫内见孕囊和卵黄囊，未见明显胚芽。请携原报告与产科医生确认复查时间。</p><p>另提示子宫浆膜下肌瘤（约 38 × 34 × 39 mm）；左卵巢单房囊性包块（约 34 × 25 × 33 mm，报告为 O-RADS 2 类）。后续如何随访请听取产科医生意见。</p><p class="report-note">这是一份便于就诊沟通的摘要，不能替代原始报告。</p></div></details>
+
+            <section class="help-card"><span class="help-icon" aria-hidden="true">✳</span><div><h2>有这些情况，请及时就医</h2><p>大量阴道出血、剧烈腹痛、晕厥、持续剧烈头痛或视物模糊、疑似破水等，请立即联系产科或急诊；危急时拨打 120。</p><p>出现胎动后，如胎动明显减少、停止或规律改变，请立即联系产科，不要等到第二天。</p></div></section>
+          </aside>
+        </div>
+
+        <section class="sources"><h2>关于这些提醒</h2><p>日期是根据孕周整理的参考窗口，不构成诊断，也不是医院预约。每个人的情况不同，尤其是复查、肌瘤及卵巢包块的随访，应以医生的个体化建议为准。</p><div class="source-links"><a href="https://www.nice.org.uk/guidance/NG126/chapter/diagnosis-of-viable-intrauterine-pregnancy-and-of-tubal-ectopic-pregnancy" target="_blank" rel="noopener noreferrer">NICE · 早孕超声复查</a><a href="https://www.nhc.gov.cn/fys/c100078/202504/ec0bce75c0884b41a2262ef84531ad88/files/1746003755607_97247.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 产前超声筛查</a><a href="https://www.nhc.gov.cn/fys/c100078/202504/ec0bce75c0884b41a2262ef84531ad88/files/1746003755541_98176.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 血清学筛查</a><a href="https://www.nhc.gov.cn/fzs/c100048/202312/711a208ca94a476ebf773dca11ca03cb/files/1733125878675_37951.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 妊娠期糖尿病</a><a href="https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/" target="_blank" rel="noopener noreferrer">NHS · 孕期叶酸</a></div></section>
+      </main>
+      <footer>MADE WITH CARE <span>✳</span> 每一天，都一起走</footer>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
