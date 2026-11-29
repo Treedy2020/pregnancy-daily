@@ -56,6 +56,12 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       assert.equal(await page.locator('#records-list img').count(), 0);
       assert.doesNotMatch(await page.locator('body').innerText(), /private-patient-name/);
       await page.locator('.mobile-nav [data-view=today]').click();
+      // The Today tab intentionally selects the real current date. Re-select
+      // the saved material date rather than assuming the test runs on Nov 28.
+      await page.locator('.mobile-nav [data-view=calendar]').click();
+      await page.locator('#month-picker').fill('2026-11');
+      await page.locator('#month-picker').dispatchEvent('change');
+      await page.locator('[data-date="2026-11-28"]').click();
       const dayCard = page.locator(`#day-material-list [data-record-id="${id}"]`);
       assert.equal(await dayCard.locator('.material-summary').innerText(), summary);
       assert.equal(await dayCard.locator('img').count(), 0);

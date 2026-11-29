@@ -135,3 +135,12 @@ button:active .ink-icon path,summary:active .ink-icon path{animation:interaction
 .prenatal-details p{white-space:pre-line}
 .prenatal-window{margin-top:12px;padding:12px;border:1px dashed #d7c9df;border-radius:14px}
 .prenatal-window .reminder-card{margin-top:12px}
+
+/* Gentle application update controls, shared by both environments. */
+.update-panel{margin:24px 0;padding:18px;border:1px solid var(--line,#e4d8ca);border-radius:18px;background:#fffaf3;font-size:.88rem}
+.update-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#app-version,.update-banner span{color:var(--muted,#796d64);font-size:.8rem;overflow-wrap:anywhere}
+#update-status:empty{display:none}
+.update-banner{margin:14px 0;padding:14px;background:#f6eee1;border-radius:14px}
+.update-banner p{margin:0 0 10px}.update-banner span{display:block;margin-top:8px}
+.update-help{margin-top:12px}.update-help summary{cursor:pointer}.update-help p{line-height:1.8}

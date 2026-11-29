@@ -1,19 +1,22 @@
 const CACHE_PREFIX = 'pregnancy-daily-beta-';
-const CACHE_NAME = `${CACHE_PREFIX}20261128-beta9`;
+const CACHE_NAME = `${CACHE_PREFIX}20261129-beta10`;
+const BUILD = '20261129-beta10';
+const ENVIRONMENT = 'beta';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=20261128-beta9',
-  './app.js?v=20261128-beta9',
-  './calendar.js?v=20261128-beta9',
-  './records.js?v=20261128-beta9',
-  './care.js?v=20261128-beta9',
-  './growth.js?v=20261128-beta9',
-  './wishes.js?v=20261128-beta9',
-  './motion.js?v=20261128-beta9',
-  './visuals.js?v=20261128-beta9',
-  './meals.js?v=20261128-beta9',
-  './meals-ui.js?v=20261128-beta9',
+  './styles.css?v=20261129-beta10',
+  './app.js?v=20261129-beta10',
+  './calendar.js?v=20261129-beta10',
+  './records.js?v=20261129-beta10',
+  './care.js?v=20261129-beta10',
+  './growth.js?v=20261129-beta10',
+  './wishes.js?v=20261129-beta10',
+  './motion.js?v=20261129-beta10',
+  './visuals.js?v=20261129-beta10',
+  './meals.js?v=20261129-beta10',
+  './meals-ui.js?v=20261129-beta10',
+  './updates.js?v=20261129-beta10',
   './manifest.webmanifest',
   './icons/launch/640x1136.png',
   './icons/launch/1136x640.png',
@@ -45,7 +48,12 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
+  if (event.data?.type === 'GET_VERSION') event.ports[0]?.postMessage({ build:BUILD, environment:ENVIRONMENT });
 });
 
 self.addEventListener('activate', event => {
@@ -60,14 +68,36 @@ self.addEventListener('fetch', event => {
   const scope = new URL(self.registration.scope);
   if (request.method !== 'GET' || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request, { cache:'no-store' }).catch(async () => {
-      const cache = await caches.open(CACHE_NAME);
-      return await cache.match(new URL('index.html', scope).href) || Response.error();
-    }));
+  // Metadata always bypasses CacheStorage and the browser HTTP cache.
+  if (url.pathname === new URL('version.json', scope).pathname) {
+    event.respondWith(fetch(request, { cache:'no-store' }));
     return;
   }
-  event.respondWith(caches.open(CACHE_NAME).then(async cache => await cache.match(request) || fetch(request)));
+  if (request.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request, { cache:'no-store' });
+        if (!response.ok) throw new Error('Navigation unavailable');
+        await cache.put(new URL('index.html', scope).href, response.clone());
+        return response;
+      } catch {
+        return await cache.match(new URL('index.html', scope).href) || Response.error();
+      }
+    })());
+    return;
+  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const response = await fetch(request, { cache:'no-store' });
+    // Only application assets belong here; local records and attachments never do.
+    if (response.ok && APP_SHELL.some(path => new URL(path, scope).href === url.href)) {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  })());
 });
 
 self.addEventListener('notificationclick', event => {

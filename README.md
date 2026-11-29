@@ -136,3 +136,24 @@ iPhone 使用 Safari 分享菜单中的“添加到主屏幕”，Android 使用
 今日、计划、日历只在关键参考日期标记，窗口内的普通日期可展开“窗口内产检参考”，不会每天重复提醒。详情展示检查项目、目的、空腹参考及注意事项；ICS 每项仅导出一个参考提醒，带完整说明与“仅供参考，具体以产科医生/医院安排为准”。空腹、饮水、憋尿、运动、进食和内诊均需结合实际项目与医院安排确认。更改预产期会移动孕周节点，已有早孕复查、完成状态、自定义事项及素材保持原逻辑。
 
 公开应用仅含通用时间表文字，不引用或复制私有原图、图片路径、图片哈希或身份信息。`.private/` 持续被 Git 忽略。两版离线资源更新为 prod9 / beta9，并保留独立数据和缓存。`tests/prenatal.test.js` 与 `scripts/verify-prenatal.cjs` 检查节点、参考准备、免责声明、日期范围详情、计划、ICS、原图排除及两版离线查看。
+
+## PWA 版本发现与更新
+
+正式版 `/version.json` 与 Beta `/beta/version.json` 分别包含 `version`、`build`、`commit`、`updatedAt`、`environment`。页面联网打开、恢复到前台（检查间隔至少 30 秒）、恢复网络及前台每 5 分钟会检查自己的版本，底部始终提供“检查更新”。发现新版本或等待中的 worker 后，显示“有新版本啦，更新后本机记录会保留”；Beta 使用自己的版本和 Beta 提示。
+
+“立即更新”会检查 SW、等待安装完成、确认 worker 的环境及 build，再发送 `SKIP_WAITING`。接管后，仅主动点击的页面刷新；其他已打开页面提示新版就绪，不强制刷新。预产期、提醒、素材表单有未保存输入，或图片仍在保存时，暂缓更新并提示先保存；失败的素材保存仍保护草稿。未点击时，新 worker 可在旧页面都关闭后自然激活；下次联网打开通过 network-first 尽量获取新版 HTML。
+
+SW 使用各环境独立的版本缓存；导航和 HTML 网络优先，网络失败或非成功状态回退离线首页；`version.json` 不写入 CacheStorage，并以 `cache: no-store` 请求。激活只删除本环境过期的应用缓存并 `clients.claim()`，不清理 localStorage、IndexedDB、记录、附件、预产期或饭点设置。
+
+**iOS PWA 可能延迟后台更新，不能保证后台静默即时更新。** 自动检查依赖应用仍可运行、前台恢复及网络；系统挂起时没有可靠的定时执行保证。图标或启动图可能保留安装时版本，可通过 Safari 重新添加到主屏幕，**不要清理站点数据**。浏览器验证不替代 iPhone 真机后台恢复和桌面图标更新验证。
+
+Pages 改用 `.github/workflows/pages.yml`：每次 main 提交先跑 `npm test`，由 `scripts/prepare-pages.cjs` 导出仅受 Git 跟踪的公开应用资产，再发布。产物里的 `commit` 是实际发布 SHA，`updatedAt` 是提交时间，`build` 追加 SHA 前 12 位；HTML、模块查询参数和 SW cache/build 同步替换，因此后续提交也会触发不同的缓存版本，不需要手动重复改版本号。仓库中的 version 文件是可直接运行的源版本快照（commit 记录基线）；线上产物以发布阶段元数据为准。`.private/`、测试及生成脚本不上传。GitHub Pages 的发布来源配置为 GitHub Actions。
+
+```sh
+npm test
+# 本地真实旧版 → 新版：自动发现、草稿/失败保存保护、点击更新、离线恢复，
+# 并比较更新前后 localStorage 和 IndexedDB 附件的完整内容。
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-updates.cjs
+# 线上两版：版本元数据、更新入口、当前版本、独立 scope/cache 和 iOS 文案。
+PLAYWRIGHT_MODULE=/path/to/playwright-core CHROMIUM_PATH=/path/to/chrome node scripts/verify-updates.cjs https://treedy2020.github.io/pregnancy-daily/
+```

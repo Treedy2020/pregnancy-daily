@@ -52,6 +52,7 @@ const base = process.argv[2] || 'http://127.0.0.1:4174/pregnancy-daily/';
       assert.equal(await page.locator('#growth-visual').getAttribute('data-stage'),'early');
       await page.locator('.mobile-nav [data-view=today]').click();
       await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(() => [...document.querySelectorAll('.growth-svg *')].every(node => getComputedStyle(node).animationName === 'none'));
       assert.equal(await page.locator('.growth-svg *').evaluateAll(nodes => nodes.filter(n => getComputedStyle(n).animationName !== 'none').length),0);
       assert.equal(await page.locator('.growth-draw').first().evaluate(n => getComputedStyle(n).strokeDashoffset),'0px');
       for (const width of [320,360,390,720,1280]) {

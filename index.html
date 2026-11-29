@@ -37,7 +37,7 @@
     <link rel="apple-touch-startup-image" href="./icons/launch/1320x2868.png" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="./icons/launch/2868x1320.png" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
     <style>html{color-scheme:light;background:#fffaf3}body{margin:0;min-height:100vh;background:#fffaf3}</style>
-    <link rel="stylesheet" href="./styles.css?v=20261128-prod9">
+    <link rel="stylesheet" href="./styles.css?v=20261129-prod10">
   </head>
   <body data-mobile-view="today">
     <div class="app-shell">
@@ -127,6 +127,12 @@
 
         <section class="sources"><h2>关于这些提醒</h2><p>日期是根据孕周整理的参考窗口，不构成诊断，也不是医院预约。每个人的情况不同，尤其是复查、肌瘤及卵巢包块的随访，应以医生的个体化建议为准。</p><div class="source-links"><a href="https://www.nice.org.uk/guidance/NG126/chapter/diagnosis-of-viable-intrauterine-pregnancy-and-of-tubal-ectopic-pregnancy" target="_blank" rel="noopener noreferrer">NICE · 早孕超声复查</a><a href="https://www.nhc.gov.cn/fys/c100078/202504/ec0bce75c0884b41a2262ef84531ad88/files/1746003755607_97247.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 产前超声筛查</a><a href="https://www.nhc.gov.cn/fys/c100078/202504/ec0bce75c0884b41a2262ef84531ad88/files/1746003755541_98176.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 血清学筛查</a><a href="https://www.nhc.gov.cn/fzs/c100048/202312/711a208ca94a476ebf773dca11ca03cb/files/1733125878675_37951.pdf" target="_blank" rel="noopener noreferrer">国家卫健委 · 妊娠期糖尿病</a><a href="https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/" target="_blank" rel="noopener noreferrer">NHS · 孕期叶酸</a></div></section>
       </main>
+      <section class="update-panel" aria-label="应用更新">
+        <div class="update-actions"><button id="check-update" class="plain-button" type="button">检查更新</button><span id="app-version">版本 1.1.0</span></div>
+        <p id="update-status" role="status" aria-live="polite"></p>
+        <div id="update-banner" class="update-banner" hidden><p>有新版本啦，更新后本机记录会保留</p><button id="apply-update" class="primary-button" type="button">立即更新</button><span>请先保存正在填写的内容，再更新。</span></div>
+        <details class="update-help"><summary>iPhone / iOS 更新说明</summary><p>联网打开、回到应用时会自动检查新版；也可以点击“检查更新”，发现新版后点击“立即更新”。更新只替换应用缓存，本机记录、图片附件和预产期设置会保留。</p><p>iOS PWA 可能延迟后台更新，不能保证后台静默即时更新。保持联网，下次打开会尽量使用新版；正在填写记录时不会强制刷新。</p><p>若图标或启动图仍旧，可通过 Safari 重新添加到主屏幕。请不要清理站点数据，以免丢失本机记录和附件。</p></details>
+      </section>
       <nav class="environment-links" aria-label="版本入口"><a href="./" aria-current="page">正式版</a><a href="./beta/">Beta</a></nav>
       <footer>MADE WITH CARE <span><svg class="ink-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 3c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z"/></svg></span> 每一天，都一起走</footer>
     </div>
@@ -136,6 +142,6 @@
       <button type="button" data-view="plans" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M8.5 6h11M8.5 12h11M8.5 18h11M4.2 6l.9.9 1.5-1.8M4.2 12l.9.9 1.5-1.8M4.2 18l.9.9 1.5-1.8"/></svg><span>计划</span></button>
       <button type="button" data-view="records" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 4.5h10l4 4V20H5zM15 4.5v4h4M8 12h8M8 15.5h8"/></svg><span>记录</span></button>
     </nav>
-    <script type="module" src="./app.js?v=20261128-prod9"></script>
+    <script type="module" src="./app.js?v=20261129-prod10"></script>
   </body>
 </html>

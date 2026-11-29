@@ -1,4 +1,4 @@
-import { parseDate } from './calendar.js?v=20261128-beta9';
+import { parseDate } from './calendar.js?v=20261129-beta10';
 
 export const EXAM_RECORD = Object.freeze({
   id:'exam-20261128-1411', date:'2026-11-28', time:'14:11', type:'超声检查',

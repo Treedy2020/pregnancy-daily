@@ -75,7 +75,7 @@ test('both manifests resolve to their own installation and icon paths', async ()
     assert.equal(/<title>[^<]*Beta/.test(html), beta);
     assert.equal(/name="apple-mobile-web-app-title" content="[^"]*Beta/.test(html), beta);
     assert.match(html, /href="\.\/manifest.webmanifest"/);
-    assert.match(await read(`${directory}app.js`), /register\('\.\/sw.js', \{ scope:'\.\/'/);
+    assert.match(await read(`${directory}updates.js`), /register\('\.\/sw.js', \{ scope:'\.\/'/);
     for (const icon of manifest.icons) {
       const resolved = new URL(icon.src, `https://treedy2020.github.io${scope}manifest.webmanifest`);
       assert.ok(resolved.pathname.startsWith(`${scope}icons/`));

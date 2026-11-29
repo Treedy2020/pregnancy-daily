@@ -21,7 +21,7 @@ test('wish follows due year and conventional inclusive dates, without predicting
 });
 
 test('prod and beta share wish logic and preserve cautious fallback text without emoji', async () => {
-  assert.equal((await readFile(new URL('../wishes.js',import.meta.url),'utf8')).replaceAll('20261128-prod9','20261128-beta9'),await readFile(new URL('../beta/wishes.js',import.meta.url),'utf8'));
+  assert.equal((await readFile(new URL('../wishes.js',import.meta.url),'utf8')).replaceAll('20261129-prod10','20261129-beta10'),await readFile(new URL('../beta/wishes.js',import.meta.url),'utf8'));
   for (const dir of ['','beta/']) {
     const html = await readFile(new URL(`../${dir}index.html`,import.meta.url),'utf8');
     assert.match(html,/class="hero-wish".*狮子座宝宝小心愿 · 足月优先/);

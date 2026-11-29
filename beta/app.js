@@ -1,16 +1,17 @@
-import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, activeMilestones, milestoneDetails, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261128-beta9';
+import { initUpdates } from './updates.js?v=20261129-beta10';
+import { DEFAULT_DUE, parseDate, todayInShanghai, gestation, formatDate, formatWindow, buildMilestones, activeMilestones, milestoneDetails, calendarMarkers, upcomingMarkers, makeCalendar } from './calendar.js?v=20261129-beta10';
 
-import { inkIcon } from './visuals.js?v=20261128-beta9';
-import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261128-beta9';
-import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261128-beta9';
+import { inkIcon } from './visuals.js?v=20261129-beta10';
+import { migrateDefaultRecords, attachmentStore } from './records.js?v=20261129-beta10';
+import { careForDate, CARE_NOTE, CARE_ALERT } from './care.js?v=20261129-beta10';
 
-import { initMealReminders } from './meals-ui.js?v=20261128-beta9';
+import { initMealReminders } from './meals-ui.js?v=20261129-beta10';
 
-import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261128-beta9';
+import { leoWish, WISH_PRIORITY, WISH_NOTE } from './wishes.js?v=20261129-beta10';
 
-import { growthForDate } from './growth.js?v=20261128-beta9';
+import { growthForDate } from './growth.js?v=20261129-beta10';
 
-import { initMotion, paperIn, expandDetails, feedback, captureGrowth, revealGrowth } from './motion.js?v=20261128-beta9';
+import { initMotion, paperIn, expandDetails, feedback, captureGrowth, revealGrowth } from './motion.js?v=20261129-beta10';
 
 initMotion();
 
@@ -299,8 +300,8 @@ $('#prev-month').addEventListener('click', () => { state.viewMonth = shiftMonth(
 $('#next-month').addEventListener('click', () => { state.viewMonth = shiftMonth(state.viewMonth, 1); renderCalendar(allMilestones()); paperIn($('#calendar-grid')); });
 $('#month-picker').addEventListener('change', event => { const month = event.target.value; if (/^\d{4}-\d{2}$/.test(month) && month >= minMonth && month <= maxMonth) { state.viewMonth = month; renderCalendar(allMilestones()); paperIn($('#calendar-grid')); } });
 $('#settings-toggle').addEventListener('click', event => { const panel = $('#settings-panel'); panel.hidden = !panel.hidden; event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden) { paperIn(panel); $('#due-input').focus(); } });
-$('#due-form').addEventListener('submit', event => { event.preventDefault(); const dueDate = $('#due-input').value; if (!parseDate(dueDate)) return; state.dueDate = dueDate; persist(); render(); $('#settings-panel').hidden = true; $('#settings-toggle').setAttribute('aria-expanded', 'false'); $('#settings-toggle').focus(); });
-$('#reset-due').addEventListener('click', () => { state.dueDate = DEFAULT_DUE; persist(); render(); });
+$('#due-form').addEventListener('submit', event => { event.preventDefault(); const dueDate = $('#due-input').value; if (!parseDate(dueDate)) return; const previous = state.dueDate; state.dueDate = dueDate; if (!persist()) { state.dueDate = previous; return; } render(); $('#due-form').dispatchEvent(new Event('pregnancy:form-saved')); $('#settings-panel').hidden = true; $('#settings-toggle').setAttribute('aria-expanded', 'false'); $('#settings-toggle').focus(); });
+$('#reset-due').addEventListener('click', () => { const previous = state.dueDate; state.dueDate = DEFAULT_DUE; if (!persist()) { state.dueDate = previous; return; } render(); $('#due-form').dispatchEvent(new Event('pregnancy:form-saved')); });
 $('#custom-form').addEventListener('submit', event => {
   event.preventDefault();
   const title = $('#custom-title').value.trim();
@@ -308,7 +309,7 @@ $('#custom-form').addEventListener('submit', event => {
   const description = $('#custom-note').value.trim() || '自行添加的提醒。';
   const id = `custom-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
   state.custom.push({ id, title, description, start:state.selected, end:state.selected, isCustom:true, tag:'我的提醒', icon:'edit', windowLabel:'保存在当前浏览器' });
-  persist(); event.currentTarget.reset(); $('.add-reminder').open = false; render(); paperIn($('#today-list'));
+  if (!persist()) { state.custom = state.custom.filter(item => item.id !== id); return; } event.currentTarget.reset(); $('.add-reminder').open = false; render(); paperIn($('#today-list'));
 });
 $('#export-calendar').addEventListener('click', () => { const remaining = allMilestones().filter(item => !state.done[item.id]); const contents = makeCalendar(remaining).replace('X-WR-CALNAME:孕期参考提醒', 'X-WR-CALNAME:孕期参考提醒 Beta'); const blob = new Blob([contents], { type:'text/calendar;charset=utf-8' }); const url = URL.createObjectURL(blob); const link = el('a'); link.href = url; link.download = '孕期参考提醒-Beta.ics'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
 
@@ -404,7 +405,7 @@ $('#material-form').addEventListener('submit', async event => {
       if (file) await attachments.delete(record.id).catch(() => {});
       throw new Error('save failed');
     }
-    form.reset(); $('#material-date').value = date;
+    form.reset(); $('#material-date').value = date; form.dispatchEvent(new Event('pregnancy:form-saved'));
     setDate(date); paperIn($('#records-list')); status.textContent = '已保存到本机。摘要与图片不会上传。';
   } catch { status.textContent = '未能保存，请检查本机存储或图片格式；也可以移除附件后保存摘要。'; }
   finally { button.disabled = false; }
@@ -425,10 +426,4 @@ render();
 persist();
 initMealReminders();
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope:'./', updateViaCache:'none' }).catch(() => {
-      // The online calendar remains usable if offline support cannot be registered.
-    });
-  });
-}
+window.addEventListener('load', () => initUpdates());
